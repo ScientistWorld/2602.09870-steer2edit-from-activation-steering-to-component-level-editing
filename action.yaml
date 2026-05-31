@@ -6,4 +6,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Made scripts/download.sh self-contained for public TruthfulQA, GSM8K, and Qwen model downloads."
+notes: "Final audit passed: validation succeeds, packaging is self-contained, and Steer2Edit reproduction is complete at core_claim_plus."
