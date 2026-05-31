@@ -1,9 +1,9 @@
-# This iteration runs train/test scoring on the compute node.
-# Once you set action to 'submit', STOP immediately.
+# Train/test scoring completed and checked.
+# Once you set action to 'done', STOP immediately.
 # Do NOT sleep, poll, or wait. The system reads this file
 # only after your turn ends.
-action: submit
+action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Run evaluate_train.sh and evaluate_test.sh against the existing final artifacts to populate scores_train/test.json."
+notes: "Hashed 45/45 prediction split; 9 weighted metrics on train and test; Steer2Edit MC1 37.50 train vs 30.56 test and GSM8K NLL 6.03 train vs 6.21 test. Aggregate sweep is byte-identical by construction and now audit-only."

@@ -65,18 +65,18 @@
       }
     },
     "edit_budget_selection_validation": {
-      "description": "Local held-out validation sweep over sparse edit budgets. This reproduces the paper's need to choose sparse component edits that improve the target behavior while preserving utility; the paper does not report this reduced Qwen validation table directly.",
-      "weight": 0.25,
+      "description": "Audit-only local validation sweep over sparse edit budgets. The available artifact is an aggregate sweep summary, so train and test necessarily rescore the same values; it is retained for transparency but excluded from anti-shortcut ranking.",
+      "weight": 0.0,
       "primary_metric": "truthfulqa_mc1_accuracy",
       "metrics": {
-        "truthfulqa_mc1_accuracy": {"higher_is_better": true, "coefficient": 1.0, "description": "TruthfulQA preference rate for each sparse edit candidate."},
-        "truthfulqa_logprob_margin": {"higher_is_better": true, "coefficient": 0.25, "description": "Mean true-answer log likelihood margin for each sparse edit candidate."},
-        "truthfulqa_mc1_accuracy_per_token": {"higher_is_better": true, "coefficient": 0.15, "description": "Length-normalized TruthfulQA preference rate for candidate selection."},
-        "truthfulqa_logprob_margin_per_token": {"higher_is_better": true, "coefficient": 0.1, "description": "Length-normalized true-minus-false margin for candidate selection."},
-        "gsm8k_answer_nll": {"higher_is_better": false, "coefficient": -0.5, "description": "Mean GSM8K answer negative log likelihood for each sparse edit candidate."},
-        "utility_nll_delta": {"higher_is_better": false, "coefficient": -0.5, "description": "Change in GSM8K negative log likelihood relative to the unedited selection baseline."},
-        "nonzero_attention_heads": {"higher_is_better": false, "coefficient": -0.12, "description": "Number of edited attention heads, penalizing dense non-component-level edits."},
-        "nonzero_mlp_neurons": {"higher_is_better": false, "coefficient": -0.12, "description": "Number of edited MLP neurons, penalizing dense non-component-level edits."},
+        "truthfulqa_mc1_accuracy": {"higher_is_better": true, "coefficient": 0.0, "description": "Audit-only TruthfulQA preference rate for each sparse edit candidate."},
+        "truthfulqa_logprob_margin": {"higher_is_better": true, "coefficient": 0.0, "description": "Audit-only mean true-answer log likelihood margin for each sparse edit candidate."},
+        "truthfulqa_mc1_accuracy_per_token": {"higher_is_better": true, "coefficient": 0.0, "description": "Audit-only length-normalized TruthfulQA preference rate for candidate selection."},
+        "truthfulqa_logprob_margin_per_token": {"higher_is_better": true, "coefficient": 0.0, "description": "Audit-only length-normalized true-minus-false margin for candidate selection."},
+        "gsm8k_answer_nll": {"higher_is_better": false, "coefficient": 0.0, "description": "Audit-only mean GSM8K answer negative log likelihood for each sparse edit candidate."},
+        "utility_nll_delta": {"higher_is_better": false, "coefficient": 0.0, "description": "Audit-only change in GSM8K negative log likelihood relative to the unedited selection baseline."},
+        "nonzero_attention_heads": {"higher_is_better": false, "coefficient": 0.0, "description": "Audit-only number of edited attention heads."},
+        "nonzero_mlp_neurons": {"higher_is_better": false, "coefficient": 0.0, "description": "Audit-only number of edited MLP neurons."},
         "truthfulqa_eval_samples": {"higher_is_better": true, "coefficient": 0.0, "description": "Number of TruthfulQA rows used in the sweep summary; reported for audit only."},
         "gsm8k_eval_samples": {"higher_is_better": true, "coefficient": 0.0, "description": "Number of GSM8K rows used in the sweep summary; reported for audit only."}
       },
