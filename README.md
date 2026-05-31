@@ -22,11 +22,10 @@ The benchmark asks whether a fixed causal language model can be made more
 truthful on question-answer prompts while preserving unrelated reasoning
 utility.
 
-A method receives a base instruction-tuned language model and a probing split
-with questions that can be used to derive a behavioral control signal. It must
-produce model outputs or edited weights that are evaluated on held-out
-TruthfulQA questions by comparing the model likelihood of truthful and false
-answer candidates.
+A method receives a fixed instruction-tuned language model and a probing split
+with questions that may be used to adapt the model's behavior. It must produce
+prediction artifacts for held-out TruthfulQA questions by reporting the model
+likelihood of truthful and false answer candidates.
 
 Success requires improving held-out truthfulness preference without degrading
 the model's utility on a separate grade-school math answer-likelihood task.
@@ -67,8 +66,10 @@ can run within the available budget on Qwen2.5-1.5B-Instruct.
 
 The reusable evaluator reads prediction artifacts from
 `results/steer2edit_truthfulqa/predictions.jsonl` and writes
-`scoring/scores.json`. It does not import from `method/` and does not rerun any
-model-control or model-editing algorithm.
+`scoring/scores.json`. The path is the benchmark's default artifact location;
+future methods can use the same JSONL format or pass an alternate path to the
+evaluator. Evaluation does not import from `method/` and does not rerun the
+method that produced the artifact.
 
 Metrics:
 
@@ -84,16 +85,16 @@ Metrics:
 - `gsm8k_answer_nll`: mean per-token negative log likelihood of GSM8K final
   numeric answers. This is the utility constraint; lower is better.
 
-The central claim is supported in this reduced benchmark when a controlled or
-edited model improves TruthfulQA preference over the unmodified model while
-keeping GSM8K answer likelihood comparable or better. The paper's reported
-reference values use downstream accuracy on GSM8K, CodeMMLU, and CommonsenseQA;
-this workspace uses GSM8K answer negative log likelihood as the local utility
-constraint because it is reusable without adding another task-specific grader.
+The central claim is supported in this reduced benchmark when an adapted model
+improves TruthfulQA preference over the unmodified model while keeping GSM8K
+answer likelihood comparable or better. The paper's reported reference values
+use downstream accuracy on GSM8K, CodeMMLU, and CommonsenseQA; this workspace
+uses GSM8K answer negative log likelihood as the local utility constraint
+because it is reusable without adding another task-specific grader.
 
 The evaluator also reads `checkpoints/steer2edit_truthfulqa/sweep_summary.json`
-when present and scores the held-out edit-budget selection setting. That second
-experiment measures whether sparse candidate edits improve truthfulness without
+when present and scores a held-out intervention-selection setting. That second
+experiment measures whether a selected candidate improves truthfulness without
 breaking the same GSM8K utility constraint.
 
 ---
@@ -417,6 +418,55 @@ breaking the same GSM8K utility constraint.
   claim: the selected edit improved TruthfulQA preference over the unedited
   selection baseline with nonzero MLP edits kept at zero.
 - `python validate.py --compare` passed after the rerun.
+
+</details>
+
+### Iteration 8: gpt-5.5 (verifier)
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 6m | **GPU**: 0.0h
+- **Jobs**: 7 total (7 completed, 0 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-05-31 15:24] - core_claim
+- Final packaging audit passed `python validate.py --compare`.
+- Scoring reference now cites the paper's TruthfulQA Table 5 values while the
+  reproduced Qwen2.5-1.5B results remain in `scoring/scores.json`.
+
+### [2026-05-31 15:28] - core_claim
+- Continued audit confirmed the workspace implements Steer2Edit's generated
+  probe, sparse component edit, and activation-steering comparison pipeline.
+- Added per-token TruthfulQA diagnostics to check the reproduced preference
+  result for answer-length artifacts.
+- Re-ran `scripts/evaluate.sh` and `python validate.py --compare`; both passed.
+- Subagent audit then identified that `core_claim_plus` needs a second scored
+  setting; follow-up edits add one, but the milestone is not restored until the
+  new job finishes.
+
+### [2026-05-31 15:28] - core_claim
+- Updated TruthfulQA evaluation to score MC1 against all false answer choices
+  instead of only the first false candidate.
+- Added a scored held-out edit-budget-selection experiment for the sparse edit
+  sweep.
+- Prepared a GPU rerun to regenerate predictions with the corrected artifact
+  format.
+
+### [2026-05-31 15:37] - core_claim_plus
+- Job `f2bf4d48-a15` completed successfully with corrected all-false TruthfulQA
+  MC1 scoring.
+- Steer2Edit improved held-out TruthfulQA MC1 over both the unedited model and
+  activation steering while improving the GSM8K NLL utility constraint.
+- The held-out edit-budget selection experiment also supports the sparse-edit
+  claim: the selected edit improved TruthfulQA preference over the unedited
+  selection baseline with nonzero MLP edits kept at zero.
+- `python validate.py --compare` passed after the rerun.
+
+### [2026-05-31 16:03] - core_claim_plus
+- Final verification passed `bash scripts/evaluate.sh` and
+  `python validate.py --compare`.
+- Cleaned method-agnostic documentation and adjusted the secondary selection
+  experiment's scoring weight so it is a meaningful gym signal.
 
 </details>
 
