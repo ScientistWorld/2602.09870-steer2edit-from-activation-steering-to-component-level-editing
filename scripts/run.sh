@@ -3,4 +3,4 @@ set -euo pipefail
 
 cd /home/user
 
-bash scripts/reproduce.sh
+bash scripts/reproduce.sh --sweep

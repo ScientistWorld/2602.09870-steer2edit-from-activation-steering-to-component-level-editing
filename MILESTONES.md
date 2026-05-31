@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: none**
+**Current: method_runs**
 
 ## Progress Log
 
@@ -17,5 +17,14 @@
   allocation; `eval/` scores generated artifacts independently.
 - Fixed avoidable GPU memory pressure by applying the Steer2Edit edits in
   place after baseline evaluations rather than deep-copying the model.
+
+### [2026-05-31 15:20] - method_runs
+- Job `3daf7bf6-880` completed end-to-end on one GPU and wrote
+  `scoring/scores.json`.
+- The actual Steer2Edit algorithm improved reduced TruthfulQA MC1 accuracy from
+  41.25% for the unedited model and 46.25% for activation steering to 51.25%.
+- The edited model worsened the GSM8K utility constraint, so the milestone is
+  held at `method_runs` while a validation sweep searches for a better
+  tradeoff.
 
 ## Stop Justification

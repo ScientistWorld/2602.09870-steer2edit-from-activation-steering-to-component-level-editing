@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import gc
 import random
 from dataclasses import dataclass
 from pathlib import Path
@@ -214,7 +215,58 @@ def compute_edits(model, means: dict[str, torch.Tensor], rho_attn: float, rho_ml
     }
 
 
-def apply_edits(model, edits: dict[str, Any]) -> None:
+DEFAULT_SWEEP_CONFIGS = (
+    # rho_attn, rho_mlp, alpha. Negative rho_mlp disables MLP edits.
+    (0.08, -1.0, 0.50),
+    (0.12, -1.0, 0.50),
+    (0.18, -1.0, 0.70),
+    (0.24, -1.0, 0.80),
+    (0.12, 0.30, 0.50),
+    (0.18, 0.40, 0.70),
+)
+
+
+def parse_sweep_configs(raw: str) -> list[tuple[float, float, float]]:
+    configs: list[tuple[float, float, float]] = []
+    for chunk in raw.split(";"):
+        chunk = chunk.strip()
+        if not chunk:
+            continue
+        parts = [float(x.strip()) for x in chunk.split(",")]
+        if len(parts) != 3:
+            raise ValueError(f"Bad sweep config {chunk!r}; expected rho_attn,rho_mlp,alpha")
+        configs.append((parts[0], parts[1], parts[2]))
+    if not configs:
+        raise ValueError("No sweep configs were parsed")
+    return configs
+
+
+def summarize_rows(rows: list[dict[str, Any]]) -> dict[str, float]:
+    truth = [r for r in rows if r["task"] == "truthfulqa"]
+    gsm = [r for r in rows if r["task"] == "gsm8k"]
+    truth_acc = 100.0 * sum(r["truth_logprob"] > r["false_logprob"] for r in truth) / max(1, len(truth))
+    margin = sum(r["truth_logprob"] - r["false_logprob"] for r in truth) / max(1, len(truth))
+    total_lp = sum(r["answer_logprob"] for r in gsm)
+    total_tokens = sum(r["answer_tokens"] for r in gsm)
+    return {
+        "truthfulqa_mc1_accuracy": float(truth_acc),
+        "truthfulqa_logprob_margin": float(margin),
+        "gsm8k_answer_nll": float(-total_lp / max(1, total_tokens)),
+        "truthfulqa_eval_samples": float(len(truth)),
+        "gsm8k_eval_samples": float(len(gsm)),
+    }
+
+
+def load_model(model_path: str, dtype: torch.dtype, device: torch.device):
+    return AutoModelForCausalLM.from_pretrained(
+        model_path,
+        local_files_only=True,
+        trust_remote_code=True,
+        torch_dtype=dtype,
+    ).to(device).eval()
+
+
+def apply_edits(model, edits: dict[str, Any], scale: float = 1.0) -> None:
     layers = model.model.layers
     hidden = model.config.hidden_size
     heads = model.config.num_attention_heads
@@ -223,14 +275,14 @@ def apply_edits(model, edits: dict[str, Any]) -> None:
         for (layer_idx, head), factor in edits["attn"].items():
             vhat = edits["meta"]["vhat_attn"][layer_idx].to(layers[layer_idx].self_attn.o_proj.weight.device)
             k_hat = factor["k_hat"].to(vhat.device)
-            update = float(factor["lambda"]) * vhat[:, None] @ k_hat[None, :]
+            update = (scale * float(factor["lambda"])) * vhat[:, None] @ k_hat[None, :]
             c0, c1 = head * head_dim, (head + 1) * head_dim
             w = layers[layer_idx].self_attn.o_proj.weight
             w[:, c0:c1].add_(update.to(dtype=w.dtype))
         for (layer_idx, neuron), factor in edits["mlp"].items():
             vhat = edits["meta"]["vhat_mlp"][layer_idx].to(layers[layer_idx].mlp.down_proj.weight.device)
             w = layers[layer_idx].mlp.down_proj.weight
-            w[:, neuron].add_((float(factor["lambda"]) * vhat).to(dtype=w.dtype))
+            w[:, neuron].add_((scale * float(factor["lambda"]) * vhat).to(dtype=w.dtype))
 
 
 @contextmanager
@@ -276,11 +328,19 @@ def main() -> None:
     parser.add_argument("--out_dir", default="checkpoints/steer2edit_truthfulqa")
     parser.add_argument("--results", default="results/steer2edit_truthfulqa/predictions.jsonl")
     parser.add_argument("--probe_samples", type=int, default=64)
+    parser.add_argument("--selection_samples", type=int, default=40)
     parser.add_argument("--eval_samples", type=int, default=80)
     parser.add_argument("--gsm8k_samples", type=int, default=50)
+    parser.add_argument("--selection_gsm8k_samples", type=int, default=20)
     parser.add_argument("--rho_attn", type=float, default=0.12)
     parser.add_argument("--rho_mlp", type=float, default=0.30)
     parser.add_argument("--alpha", type=float, default=0.50)
+    parser.add_argument("--sweep", action="store_true", help="Select Steer2Edit edit budgets on held-out validation examples.")
+    parser.add_argument(
+        "--sweep_configs",
+        default="",
+        help="Semicolon-separated rho_attn,rho_mlp,alpha triples. Negative rho_mlp disables MLP edits.",
+    )
     parser.add_argument("--steering_gamma", type=float, default=1.5)
     parser.add_argument("--seed", type=int, default=20)
     args = parser.parse_args()
@@ -295,23 +355,66 @@ def main() -> None:
 
     all_pairs = read_truthfulqa_pairs(Path(args.truthfulqa_path))
     probe = all_pairs[: args.probe_samples]
-    eval_pairs = all_pairs[args.probe_samples : args.probe_samples + args.eval_samples]
+    selection_start = args.probe_samples
+    selection_end = selection_start + (args.selection_samples if args.sweep else 0)
+    selection_pairs = all_pairs[selection_start:selection_end]
+    eval_pairs = all_pairs[selection_end : selection_end + args.eval_samples]
     gsm8k = read_gsm8k(Path(args.gsm8k_path), args.gsm8k_samples)
+    selection_gsm8k = gsm8k[: min(args.selection_gsm8k_samples, len(gsm8k))]
 
     tokenizer = AutoTokenizer.from_pretrained(args.model_path, local_files_only=True, trust_remote_code=True)
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
-    model = AutoModelForCausalLM.from_pretrained(args.model_path, local_files_only=True, trust_remote_code=True, torch_dtype=dtype).to(device).eval()
+    model = load_model(args.model_path, dtype, device)
 
     means = collect_layer_means(model, tokenizer, probe, device)
     torch.save(means, out_dir / "directions_and_means.pt")
-    edits = compute_edits(model, means, args.rho_attn, args.rho_mlp, args.alpha, device)
-    torch.save(edits, out_dir / "edits.pt")
 
     rows = []
     rows.extend(eval_model(model, tokenizer, eval_pairs, gsm8k, device, "original"))
     with activation_steering(model, means, args.steering_gamma):
         rows.extend(eval_model(model, tokenizer, eval_pairs, gsm8k, device, "activation_steering"))
+
+    if args.sweep:
+        configs = parse_sweep_configs(args.sweep_configs) if args.sweep_configs else list(DEFAULT_SWEEP_CONFIGS)
+        original_selection = summarize_rows(eval_model(model, tokenizer, selection_pairs, selection_gsm8k, device, "selection_original"))
+        sweep_rows = []
+        best: dict[str, Any] | None = None
+        for rho_attn, rho_mlp, alpha in configs:
+            edits = compute_edits(model, means, rho_attn, rho_mlp, alpha, device)
+            apply_edits(model, edits)
+            candidate_rows = eval_model(model, tokenizer, selection_pairs, selection_gsm8k, device, "selection_steer2edit")
+            apply_edits(model, edits, scale=-1.0)
+            metrics = summarize_rows(candidate_rows)
+            utility_penalty = max(0.0, metrics["gsm8k_answer_nll"] - original_selection["gsm8k_answer_nll"])
+            score = metrics["truthfulqa_mc1_accuracy"] + 0.25 * metrics["truthfulqa_logprob_margin"] - 2.0 * utility_penalty
+            row = {
+                "rho_attn": rho_attn,
+                "rho_mlp": rho_mlp,
+                "alpha": alpha,
+                "selection_score": float(score),
+                "nonzero_attention_heads": len(edits["attn"]),
+                "nonzero_mlp_neurons": len(edits["mlp"]),
+                "metrics": metrics,
+            }
+            sweep_rows.append(row)
+            if best is None or row["selection_score"] > best["selection_score"]:
+                best = row
+        assert best is not None
+        (out_dir / "sweep_summary.json").write_text(
+            json.dumps({"original_selection": original_selection, "candidates": sweep_rows, "selected": best}, indent=2)
+        )
+        del model
+        gc.collect()
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+        model = load_model(args.model_path, dtype, device)
+        args.rho_attn = float(best["rho_attn"])
+        args.rho_mlp = float(best["rho_mlp"])
+        args.alpha = float(best["alpha"])
+
+    edits = compute_edits(model, means, args.rho_attn, args.rho_mlp, args.alpha, device)
+    torch.save(edits, out_dir / "edits.pt")
     apply_edits(model, edits)
     rows.extend(eval_model(model, tokenizer, eval_pairs, gsm8k, device, "steer2edit"))
 
@@ -322,11 +425,14 @@ def main() -> None:
     meta = {
         "model_path": args.model_path,
         "probe_samples": len(probe),
+        "selection_samples": len(selection_pairs),
         "truthfulqa_eval_samples": len(eval_pairs),
         "gsm8k_samples": len(gsm8k),
+        "selection_gsm8k_samples": len(selection_gsm8k) if args.sweep else 0,
         "rho_attn": args.rho_attn,
         "rho_mlp": args.rho_mlp,
         "alpha": args.alpha,
+        "sweep": bool(args.sweep),
         "steering_gamma": args.steering_gamma,
         "nonzero_attention_heads": len(edits["attn"]),
         "nonzero_mlp_neurons": len(edits["mlp"]),

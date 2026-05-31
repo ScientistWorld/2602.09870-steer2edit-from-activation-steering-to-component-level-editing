@@ -16,14 +16,23 @@
 
 ## Results
 
-- No GPU job output is present yet. The next job will run the reduced
-  TruthfulQA/GSM8K core-claim experiment.
+- Job `3daf7bf6-880` completed successfully and wrote
+  `scoring/scores.json`.
+- On the reduced TruthfulQA/GSM8K experiment, the base model reached 41.25%
+  TruthfulQA MC1 accuracy with GSM8K answer NLL 8.04.
+- Activation steering reached 46.25% TruthfulQA MC1 accuracy with GSM8K answer
+  NLL 8.68.
+- Steer2Edit reached 51.25% TruthfulQA MC1 accuracy and flipped the average
+  TruthfulQA log-probability margin positive, but GSM8K answer NLL worsened to
+  9.74.
 
 ## Remaining
 
-- Run the reproduction job and inspect `scoring/scores.json`.
-- If Steer2Edit does not improve TruthfulQA preference, tune the edit budgets
-  or add a small validation sweep before claiming `core_claim`.
+- Run the newly added validation sweep. The next job will select among several
+  Steer2Edit edit budgets on held-out validation examples before scoring the
+  final edited model.
+- Claim `core_claim` only if the selected configuration preserves the utility
+  constraint better while retaining the TruthfulQA improvement.
 
 ## Issues
 
@@ -32,6 +41,9 @@
 - Fixed a runtime risk from the previous setup: the edited model evaluation
   deep-copied the full 1.5B model. Edits are now applied in-place after
   original and activation-steering evaluation to reduce GPU memory pressure.
+- Added a held-out selection sweep for Steer2Edit edit budgets. It keeps the
+  paper's algorithm fixed and varies only the Elastic-Net sparsity/mixture
+  hyperparameters to find a better truthfulness-utility tradeoff.
 
 ## Deviations from Paper
 

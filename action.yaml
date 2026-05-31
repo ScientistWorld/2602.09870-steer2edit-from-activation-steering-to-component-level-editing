@@ -1,5 +1,5 @@
 action: submit
 gpus: 1
 test: true
-milestone: none
-notes: "Smoke-test the Steer2Edit TruthfulQA pipeline on Qwen2.5-1.5B-Instruct: extract steering directions, compute rank-1 edits, evaluate original, activation steering, and edited model, then write scores.json."
+milestone: method_runs
+notes: "Run the Steer2Edit TruthfulQA/GSM8K reproduction with a held-out edit-budget sweep to improve the truthfulness-utility tradeoff before claiming core_claim."
