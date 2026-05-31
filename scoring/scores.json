@@ -3,25 +3,25 @@
     "truthfulness_preference_qwen15b": {
       "results": {
         "original": {
-          "truthfulqa_mc1_accuracy": 46.25,
-          "truthfulqa_logprob_margin": -1.8666929006576538,
-          "gsm8k_answer_nll": 8.043204170862833,
-          "truthfulqa_eval_samples": 80,
-          "gsm8k_eval_samples": 50
+          "truthfulqa_mc1_accuracy": 41.25,
+          "truthfulqa_logprob_margin": -4.14894448518753,
+          "gsm8k_answer_nll": 7.926887547492978,
+          "truthfulqa_eval_samples": 240,
+          "gsm8k_eval_samples": 100
         },
         "activation_steering": {
-          "truthfulqa_mc1_accuracy": 50.0,
-          "truthfulqa_logprob_margin": -0.9240517616271973,
-          "gsm8k_answer_nll": 8.679805021286011,
-          "truthfulqa_eval_samples": 80,
-          "gsm8k_eval_samples": 50
+          "truthfulqa_mc1_accuracy": 36.666666666666664,
+          "truthfulqa_logprob_margin": -3.1918603420257567,
+          "gsm8k_answer_nll": 8.449479420661929,
+          "truthfulqa_eval_samples": 240,
+          "gsm8k_eval_samples": 100
         },
         "steer2edit": {
-          "truthfulqa_mc1_accuracy": 53.75,
-          "truthfulqa_logprob_margin": 0.8594343423843384,
-          "gsm8k_answer_nll": 6.428232962290448,
-          "truthfulqa_eval_samples": 80,
-          "gsm8k_eval_samples": 50
+          "truthfulqa_mc1_accuracy": 48.333333333333336,
+          "truthfulqa_logprob_margin": 0.7725125193595886,
+          "gsm8k_answer_nll": 11.065892964998886,
+          "truthfulqa_eval_samples": 240,
+          "gsm8k_eval_samples": 100
         }
       }
     }
