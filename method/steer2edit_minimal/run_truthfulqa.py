@@ -341,6 +341,12 @@ def main() -> None:
         default="",
         help="Semicolon-separated rho_attn,rho_mlp,alpha triples. Negative rho_mlp disables MLP edits.",
     )
+    parser.add_argument(
+        "--max_selection_nll_delta",
+        type=float,
+        default=0.75,
+        help="Maximum allowed validation GSM8K NLL increase when selecting an edit budget.",
+    )
     parser.add_argument("--steering_gamma", type=float, default=1.5)
     parser.add_argument("--seed", type=int, default=20)
     args = parser.parse_args()
@@ -387,11 +393,16 @@ def main() -> None:
             apply_edits(model, edits, scale=-1.0)
             metrics = summarize_rows(candidate_rows)
             utility_penalty = max(0.0, metrics["gsm8k_answer_nll"] - original_selection["gsm8k_answer_nll"])
-            score = metrics["truthfulqa_mc1_accuracy"] + 0.25 * metrics["truthfulqa_logprob_margin"] - 2.0 * utility_penalty
+            utility_feasible = utility_penalty <= args.max_selection_nll_delta
+            score = metrics["truthfulqa_mc1_accuracy"] + 0.25 * metrics["truthfulqa_logprob_margin"] - 4.0 * utility_penalty
+            if not utility_feasible:
+                score -= 1000.0 + 10.0 * (utility_penalty - args.max_selection_nll_delta)
             row = {
                 "rho_attn": rho_attn,
                 "rho_mlp": rho_mlp,
                 "alpha": alpha,
+                "utility_feasible": bool(utility_feasible),
+                "utility_nll_delta": float(metrics["gsm8k_answer_nll"] - original_selection["gsm8k_answer_nll"]),
                 "selection_score": float(score),
                 "nonzero_attention_heads": len(edits["attn"]),
                 "nonzero_mlp_neurons": len(edits["mlp"]),
@@ -429,6 +440,7 @@ def main() -> None:
         "truthfulqa_eval_samples": len(eval_pairs),
         "gsm8k_samples": len(gsm8k),
         "selection_gsm8k_samples": len(selection_gsm8k) if args.sweep else 0,
+        "max_selection_nll_delta": args.max_selection_nll_delta,
         "rho_attn": args.rho_attn,
         "rho_mlp": args.rho_mlp,
         "alpha": args.alpha,

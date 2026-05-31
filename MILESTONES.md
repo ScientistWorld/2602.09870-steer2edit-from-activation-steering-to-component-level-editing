@@ -36,4 +36,13 @@
 - This supports the paper's central claim that component-level weight editing
   can improve a target behavior while preserving unrelated model utility.
 
+### [2026-05-31 15:50] - core_claim
+- Job `91b1ebb1-2a2` expanded the evaluation split. Steer2Edit improved
+  TruthfulQA MC1 accuracy to 48.33% versus 41.25% for the unedited model and
+  36.67% for activation steering.
+- The expanded selector chose a mixed attention/MLP edit that worsened GSM8K
+  answer NLL to 11.07, so this run does not advance beyond `core_claim`.
+- Tightened the validation selector to require utility preservation before the
+  next expanded run.
+
 ## Stop Justification

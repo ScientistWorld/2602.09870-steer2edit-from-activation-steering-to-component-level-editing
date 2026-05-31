@@ -32,11 +32,16 @@
 - The selected edit also improved the utility constraint: GSM8K answer NLL was
   6.43 for Steer2Edit versus 8.04 for the unedited model and 8.68 for
   activation steering.
+- Job `91b1ebb1-2a2` expanded the evaluation to 240 TruthfulQA examples and
+  100 GSM8K examples. Steer2Edit still improved TruthfulQA accuracy over both
+  baselines, but the validation selector chose a mixed attention/MLP edit that
+  worsened final GSM8K NLL.
 
 ## Remaining
 
-- Run a larger held-out split with the same selection protocol to test whether
-  the core claim survives beyond the minimum reproduction setting.
+- Rerun the expanded held-out split with a stricter validation utility bound so
+  the selected edit budget must preserve GSM8K likelihood before it can be
+  chosen.
 
 ## Issues
 
@@ -51,6 +56,10 @@
 - The successful sweep shows the main failure mode was excessive MLP editing in
   the first job; attention-only component edits preserved the control effect and
   removed the GSM8K degradation on the reduced benchmark.
+- The expanded run exposed the same failure mode in the selector: validation
+  TruthfulQA gains were weighted too heavily relative to utility. The selector
+  now rejects candidates whose validation GSM8K NLL increase exceeds the
+  configured bound.
 
 ## Deviations from Paper
 
