@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -27,5 +27,17 @@
 - Prepared a GPU rerun to regenerate predictions with the corrected artifact
   format.
 
+### [2026-05-31 15:37] - core_claim_plus
+- Job `f2bf4d48-a15` completed successfully with corrected all-false TruthfulQA
+  MC1 scoring.
+- Steer2Edit improved held-out TruthfulQA MC1 over both the unedited model and
+  activation steering while improving the GSM8K NLL utility constraint.
+- The held-out edit-budget selection experiment also supports the sparse-edit
+  claim: the selected edit improved TruthfulQA preference over the unedited
+  selection baseline with nonzero MLP edits kept at zero.
+- `python validate.py --compare` passed after the rerun.
+
 ## Stop Justification
-- Not stopped; submitting an all-false MC1 and edit-budget-selection rerun.
+- Completed at milestone `core_claim_plus`. Higher milestones would require
+  larger model families, the paper's QwQ-32B probe judge, or additional paper
+  benchmark families beyond the available budget.

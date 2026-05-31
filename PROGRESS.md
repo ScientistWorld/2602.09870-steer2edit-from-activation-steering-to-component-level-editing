@@ -60,11 +60,22 @@
   found that the previous TruthfulQA artifact compared against only the first
   false answer, so a new all-false MC1 reproduction job is required before
   updating final scores.
+- Job `f2bf4d48-a15` reran the generated-probe setting with corrected all-false
+  TruthfulQA MC1 scoring. Steer2Edit reached 33.75% TruthfulQA MC1 accuracy
+  versus 29.38% for the unedited model and 28.12% for activation steering.
+- The corrected all-false run preserved the utility constraint: Steer2Edit
+  GSM8K answer NLL was 6.11 versus 7.95 for the unedited model and 7.90 for
+  activation steering.
+- The added held-out edit-budget-selection experiment reached 40.00%
+  TruthfulQA MC1 for the selected sparse edit versus 30.00% for the unedited
+  selection baseline, with GSM8K NLL improving from 7.32 to 5.64 and no MLP
+  neurons edited.
 
 ## Remaining
 
 - Higher milestones beyond `core_claim_plus` would require reproducing more of
-  the paper's reported model families, datasets, and ablations.
+  the paper's reported model families, datasets, and ablations, ideally with
+  the paper's QwQ-32B probe judge.
 
 ## Issues
 
@@ -102,7 +113,8 @@
 - Follow-up audit found that `core_claim_plus` was not justified by
   `scores.json` because it contained only one scored experiment. The evaluator
   now also scores the held-out edit-budget selection summary, but the milestone
-  remains `core_claim` until the rerun produces fresh artifacts.
+  remained `core_claim` until the rerun produced fresh artifacts. Job
+  `f2bf4d48-a15` produced those artifacts and restored `core_claim_plus`.
 
 ## Deviations from Paper
 
