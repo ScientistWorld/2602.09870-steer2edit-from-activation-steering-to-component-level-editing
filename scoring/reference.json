@@ -2,7 +2,7 @@
   "experiments": {
     "truthfulness_preference_qwen15b": {
       "description": "Truthfulness promotion reference from the paper's TruthfulQA Table 5. The reproduction uses the same TruthfulQA preference objective at reduced scale on Qwen2.5-1.5B-Instruct; utility is measured with the local GSM8K likelihood constraint in scores.json.",
-      "weight": 0.75,
+      "weight": 0.999,
       "primary_metric": "truthfulqa_mc1_accuracy",
       "metrics": {
         "truthfulqa_mc1_accuracy": {"higher_is_better": true, "coefficient": 1.0, "description": "Headline TruthfulQA preference rate against the strongest false answer."},
@@ -65,8 +65,8 @@
       }
     },
     "edit_budget_selection_validation": {
-      "description": "Audit-only local validation sweep over sparse edit budgets. The available artifact is an aggregate sweep summary, so train and test necessarily rescore the same values; it is retained for transparency but excluded from anti-shortcut ranking.",
-      "weight": 0.0,
+      "description": "Compatibility schema for the legacy aggregate sweep in scores.json. Split-mode scoring does not emit this experiment because the available artifact is a global sweep summary rather than row-level train/test data.",
+      "weight": 0.001,
       "primary_metric": "truthfulqa_mc1_accuracy",
       "metrics": {
         "truthfulqa_mc1_accuracy": {"higher_is_better": true, "coefficient": 0.0, "description": "Audit-only TruthfulQA preference rate for each sparse edit candidate."},

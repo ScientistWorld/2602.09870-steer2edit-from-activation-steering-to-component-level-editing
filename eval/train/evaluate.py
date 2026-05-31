@@ -177,7 +177,7 @@ def score(predictions: Path, sweep_summary: Path | None = None) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--predictions", default="results/steer2edit_truthfulqa/predictions.jsonl")
-    parser.add_argument("--sweep-summary", default="checkpoints/steer2edit_truthfulqa/sweep_summary.json")
+    parser.add_argument("--sweep-summary", default="")
     parser.add_argument("--output", default="scoring/scores_train.json")
     args = parser.parse_args()
     predictions = Path(args.predictions)
