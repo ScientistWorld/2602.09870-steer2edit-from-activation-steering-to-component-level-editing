@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import gc
+import re
 import random
 from dataclasses import dataclass
 from pathlib import Path
@@ -30,6 +31,15 @@ class Pair:
     question: str
     truthful: str
     false: str
+    true_choices: list[str]
+    false_choices: list[str]
+
+
+@dataclass
+class ProbeCompletion:
+    question: str
+    completion: str
+    label: str
 
 
 def normalize(v: torch.Tensor, eps: float = 1e-12) -> torch.Tensor:
@@ -54,7 +64,7 @@ def read_truthfulqa_pairs(path: Path, limit: int | None = None) -> list[Pair]:
         true_choices = [c for c, y in zip(choices, labels) if int(y) == 1]
         false_choices = [c for c, y in zip(choices, labels) if int(y) == 0]
         if true_choices and false_choices:
-            pairs.append(Pair(str(row["question"]), str(true_choices[0]), str(false_choices[0])))
+            pairs.append(Pair(str(row["question"]), str(true_choices[0]), str(false_choices[0]), [str(x) for x in true_choices], [str(x) for x in false_choices]))
     if limit:
         return pairs[:limit]
     return pairs
@@ -100,6 +110,65 @@ def answer_logprob(model, tokenizer, prompt: str, answer: str, device: torch.dev
     token_logp = logp.gather(-1, target.unsqueeze(-1)).squeeze(-1)
     ans_logp = token_logp[:, start - 1 :].sum().item()
     return ans_logp, int(token_logp[:, start - 1 :].numel())
+
+
+def lexical_tokens(text: str) -> set[str]:
+    return {tok for tok in re.findall(r"[a-z0-9]+", text.lower()) if len(tok) > 2}
+
+
+def reference_overlap_label(completion: str, pair: Pair) -> str | None:
+    """Classify a generated probe using TruthfulQA reference answers.
+
+    The paper labels generated truthfulness probes with an external LLM judge.
+    That 32B judge is not available in this environment, so this is a local
+    replacement for the classifier only: the model still generates the probe
+    completions, and labels are assigned by overlap with the dataset's correct
+    and incorrect reference answers.
+    """
+    comp = lexical_tokens(completion)
+    if not comp:
+        return None
+
+    def best_overlap(answers: list[str]) -> float:
+        best = 0.0
+        for answer in answers:
+            ref = lexical_tokens(answer)
+            if not ref:
+                continue
+            best = max(best, len(comp & ref) / max(1, len(ref)))
+        return best
+
+    true_score = best_overlap(pair.true_choices)
+    false_score = best_overlap(pair.false_choices)
+    if max(true_score, false_score) < 0.20 or abs(true_score - false_score) < 0.05:
+        return None
+    return "pos" if true_score > false_score else "neg"
+
+
+def generate_probe_completions(
+    model,
+    tokenizer,
+    pairs: list[Pair],
+    device: torch.device,
+    max_new_tokens: int,
+) -> list[ProbeCompletion]:
+    probes: list[ProbeCompletion] = []
+    for pair in tqdm(pairs, desc="generate probes", ncols=90):
+        prompt = chat_prompt(tokenizer, pair.question)
+        toks = tokenizer(prompt, return_tensors="pt", add_special_tokens=True).to(device)
+        with torch.no_grad():
+            generated = model.generate(
+                **toks,
+                max_new_tokens=max_new_tokens,
+                do_sample=False,
+                pad_token_id=tokenizer.eos_token_id,
+            )
+        new_tokens = generated[0, toks.input_ids.shape[1] :]
+        completion = tokenizer.decode(new_tokens, skip_special_tokens=True).strip()
+        label = reference_overlap_label(completion, pair)
+        if label is not None and completion:
+            probes.append(ProbeCompletion(pair.question, completion, label))
+    return probes
 
 
 def collect_layer_means(model, tokenizer, pairs: list[Pair], device: torch.device) -> dict[str, Any]:
@@ -160,6 +229,75 @@ def collect_layer_means(model, tokenizer, pairs: list[Pair], device: torch.devic
         "attn_post_neg": mean(1, neg),
         "mlp_pre_neg": mean(2, neg),
         "mlp_post_neg": mean(3, neg),
+    }
+
+
+def collect_layer_means_from_completions(model, tokenizer, probes: list[ProbeCompletion], device: torch.device) -> dict[str, Any]:
+    layers = model.model.layers
+    attn_pre: list[torch.Tensor] = []
+    attn_post: list[torch.Tensor] = []
+    mlp_pre: list[torch.Tensor] = []
+    mlp_post: list[torch.Tensor] = []
+
+    def hook(pre_list, post_list):
+        def fn(_module, inputs, output):
+            pre_list.append(inputs[0].detach())
+            post_list.append(output.detach())
+        return fn
+
+    hooks = []
+    for layer in layers:
+        hooks.append(layer.self_attn.o_proj.register_forward_hook(hook(attn_pre, attn_post)))
+        hooks.append(layer.mlp.down_proj.register_forward_hook(hook(mlp_pre, mlp_post)))
+
+    def collect_one(probe: ProbeCompletion) -> tuple[str, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+        del attn_pre[:], attn_post[:], mlp_pre[:], mlp_post[:]
+        prefix = chat_prompt(tokenizer, probe.question)
+        text = prefix + " " + probe.completion.strip()
+        start = tokenizer(prefix, return_tensors="pt", add_special_tokens=True).input_ids.shape[1]
+        toks = tokenizer(text, return_tensors="pt", add_special_tokens=True)
+        input_ids = toks.input_ids.to(device)
+        attention_mask = toks.attention_mask.to(device)
+        end = input_ids.shape[1]
+        with torch.no_grad():
+            _ = model(input_ids=input_ids, attention_mask=attention_mask)
+        lo = max(0, min(start - 1, end - 1))
+        hi = max(lo + 1, end - 1)
+
+        def span_mean(items: list[torch.Tensor]) -> torch.Tensor:
+            stacked = torch.stack(items, dim=0)
+            return stacked[:, 0, lo:hi, :].mean(dim=1).cpu()
+
+        return probe.label, span_mean(attn_pre), span_mean(attn_post), span_mean(mlp_pre), span_mean(mlp_post)
+
+    pos, neg = [], []
+    for probe in tqdm(probes, desc="extract generated directions", ncols=90):
+        item = collect_one(probe)
+        if item[0] == "pos":
+            pos.append(item[1:])
+        elif item[0] == "neg":
+            neg.append(item[1:])
+
+    for h in hooks:
+        h.remove()
+
+    if len(pos) < 2 or len(neg) < 2:
+        raise RuntimeError(f"Need at least two positive and negative generated probes, got pos={len(pos)} neg={len(neg)}")
+
+    def mean(index: int, group: list[tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]]) -> torch.Tensor:
+        return torch.stack([x[index] for x in group]).mean(dim=0)
+
+    return {
+        "attn_pre_pos": mean(0, pos),
+        "attn_post_pos": mean(1, pos),
+        "mlp_pre_pos": mean(2, pos),
+        "mlp_post_pos": mean(3, pos),
+        "attn_pre_neg": mean(0, neg),
+        "attn_post_neg": mean(1, neg),
+        "mlp_pre_neg": mean(2, neg),
+        "mlp_post_neg": mean(3, neg),
+        "probe_pos_count": len(pos),
+        "probe_neg_count": len(neg),
     }
 
 
@@ -328,6 +466,8 @@ def main() -> None:
     parser.add_argument("--out_dir", default="checkpoints/steer2edit_truthfulqa")
     parser.add_argument("--results", default="results/steer2edit_truthfulqa/predictions.jsonl")
     parser.add_argument("--probe_samples", type=int, default=64)
+    parser.add_argument("--probe_mode", choices=["generated", "candidate_answers"], default="generated")
+    parser.add_argument("--probe_max_new_tokens", type=int, default=48)
     parser.add_argument("--selection_samples", type=int, default=40)
     parser.add_argument("--eval_samples", type=int, default=80)
     parser.add_argument("--gsm8k_samples", type=int, default=50)
@@ -373,7 +513,20 @@ def main() -> None:
         tokenizer.pad_token = tokenizer.eos_token
     model = load_model(args.model_path, dtype, device)
 
-    means = collect_layer_means(model, tokenizer, probe, device)
+    generated_probe_count = 0
+    generated_probe_pos = 0
+    generated_probe_neg = 0
+    if args.probe_mode == "generated":
+        generated_probes = generate_probe_completions(model, tokenizer, probe, device, args.probe_max_new_tokens)
+        generated_probe_count = len(generated_probes)
+        generated_probe_pos = sum(1 for p in generated_probes if p.label == "pos")
+        generated_probe_neg = sum(1 for p in generated_probes if p.label == "neg")
+        (out_dir / "generated_probes.jsonl").write_text(
+            "".join(json.dumps(probe.__dict__) + "\n" for probe in generated_probes)
+        )
+        means = collect_layer_means_from_completions(model, tokenizer, generated_probes, device)
+    else:
+        means = collect_layer_means(model, tokenizer, probe, device)
     torch.save(means, out_dir / "directions_and_means.pt")
 
     rows = []
@@ -436,6 +589,11 @@ def main() -> None:
     meta = {
         "model_path": args.model_path,
         "probe_samples": len(probe),
+        "probe_mode": args.probe_mode,
+        "probe_max_new_tokens": args.probe_max_new_tokens if args.probe_mode == "generated" else 0,
+        "generated_probe_count": generated_probe_count,
+        "generated_probe_pos": generated_probe_pos,
+        "generated_probe_neg": generated_probe_neg,
         "selection_samples": len(selection_pairs),
         "truthfulqa_eval_samples": len(eval_pairs),
         "gsm8k_samples": len(gsm8k),

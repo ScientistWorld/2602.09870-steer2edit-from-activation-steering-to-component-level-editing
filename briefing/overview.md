@@ -1,25 +1,15 @@
 # Overview
 
-- **Paper ID:** <!-- e.g. 1706.03762 -->
-- **Title:** <!-- e.g. Attention Is All You Need -->
-- **Domain:** <!-- e.g. Computer Vision / Object Detection -->
-- **TL;DR:** <!-- One sentence: what this paper does and why it matters -->
+**Paper ID:** 2602.09870  
+**Title:** Steer2Edit: From Activation Steering to Component-Level Editing  
+**Domain:** Language model control and model editing
 
-## Short Summary
+Steer2Edit converts behavioral steering directions into permanent,
+component-level rank-1 weight edits instead of injecting activations during
+generation. The paper claims that selective edits to attention heads and MLP
+neurons improve target behaviors, including truthfulness, while preserving
+downstream utility better than global activation steering.
 
-<!-- 3-5 sentences covering the problem, approach, and main findings -->
-
-## Key Results
-
-<!-- 2-3 bullet points: main findings or numbers in bullet points -->
-# Overview
-
-Steer2Edit turns steering vectors into permanent, component-level rank-1
-weight edits instead of injecting activations during generation. The paper's
-claim is that selective edits to attention heads or MLP neurons improve target
-behaviors, such as truthfulness, while preserving downstream utility better
-than global activation steering.
-
-This workspace reproduces the core truthfulness setting at reduced scale using
-Qwen2.5-1.5B-Instruct, TruthfulQA preference evaluation, and GSM8K answer
+This workspace reproduces the central truthfulness setting at reduced scale
+with Qwen2.5-1.5B-Instruct, TruthfulQA preference evaluation, and GSM8K answer
 likelihood as the utility constraint.

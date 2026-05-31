@@ -7,6 +7,11 @@
   `method/steer2edit_minimal/run_truthfulqa.py`: mean-difference steering
   directions, per-head/per-neuron rank-1 edits, and Elastic-Net closed-form
   edit magnitudes.
+- Continued audit found that the original compact run extracted directions
+  from TruthfulQA answer candidates rather than generated, judged probe
+  completions. The method script now includes a generated-probe direction
+  extraction mode with a local TruthfulQA-reference classifier, preserving the
+  paper's generate-then-classify probing procedure within available resources.
 - Added the paper's activation-steering baseline as inference-time hooks using
   the same extracted directions.
 - Added a method-agnostic evaluator in `eval/score_predictions.py`.
@@ -46,10 +51,10 @@
 
 ## Remaining
 
-- Higher milestones would require reproducing more of the paper's reported
-  model families, datasets, and ablations. The current environment validates
-  the central target-behavior/utility tradeoff on both a minimum and expanded
-  Qwen2.5-1.5B setting.
+- Submit and inspect the generated-probe Steer2Edit run. If it reproduces the
+  truthfulness/utility effect, update scores and restore `core_claim_plus`.
+- Higher milestones beyond `core_claim_plus` would require reproducing more of
+  the paper's reported model families, datasets, and ablations.
 
 ## Issues
 
@@ -71,6 +76,9 @@
 - `scripts/reproduce.sh` now defaults to the expanded utility-feasible sweep,
   so rerunning the final reproduction does not depend on scheduler-only
   arguments in `scripts/run.sh`.
+- Documentation template remnants were removed from briefing and scoring
+  deliverables. Placeholder reference values for unreported log-probability and
+  NLL metrics were removed from `scoring/reference.json`.
 
 ## Deviations from Paper
 
@@ -94,3 +102,8 @@
 - Evaluation scale: the paper reports full TruthfulQA and utility benchmarks.
   The first reproduction uses a held-out TruthfulQA subset and GSM8K answer
   likelihood as a utility constraint to keep the experiment within budget.
+- Probe labeling: the paper labels generated probe responses with QwQ-32B. The
+  revised compact reproduction generates probe completions with the edited base
+  model and labels them with a local classifier based on TruthfulQA reference
+  answers because QwQ-32B is not available within the compute and download
+  budget.
