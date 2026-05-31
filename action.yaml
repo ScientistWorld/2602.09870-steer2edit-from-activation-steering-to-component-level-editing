@@ -6,4 +6,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Hashed 45/45 prediction split; split scores contain the row-level TruthfulQA/GSM8K experiment with 9 weighted metrics; Steer2Edit MC1 37.50 train vs 30.56 test and GSM8K NLL 6.03 train vs 6.21 test. Legacy aggregate sweep is kept only for scores.json compatibility."
+notes: "Made scripts/download.sh self-contained for public TruthfulQA, GSM8K, and Qwen model downloads."
