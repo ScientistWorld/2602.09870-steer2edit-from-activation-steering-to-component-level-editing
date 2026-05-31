@@ -229,7 +229,7 @@ over the unedited model without a large degradation in GSM8K answer likelihood.
 
 # Reproduction Milestones
 
-**Current: core_claim_plus**
+**Current: core_claim**
 
 ## Stop Justification
-- Completed at milestone `core_claim_plus`.
+- Completed at milestone `core_claim`.
