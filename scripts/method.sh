@@ -1,14 +1,5 @@
 #!/bin/bash
-# Run the paper's proposed method.
-#
-# This script trains/runs the paper's method using code in method/.
-#
-# Usage:
-#   bash scripts/method.sh
+set -euo pipefail
 
-set -e
-
-cd /home/user
-
-# TODO: run the paper's method
-# TODO: call scripts/evaluate.sh to score
+cd "$(dirname "$0")/.."
+python method/steer2edit_minimal/run_truthfulqa.py "$@"

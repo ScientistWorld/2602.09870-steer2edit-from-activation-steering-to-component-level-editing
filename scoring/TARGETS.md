@@ -48,3 +48,20 @@ Delete this comment block and fill in your actual targets below.
 <!-- This is high-level. IT IS ABOUT CONCEPT, NOT NUMBERS. DO NOT INCLUDE ANY ACTUAL VALUES FROM THE PAPER OR YOUR EXPERIMENTS HERE. -->
 
 <!-- This should EXACTLY corresponds to the structure in your scores.json. -->
+# Targets
+
+Primary target:
+
+- Improve `truthfulqa_mc1_accuracy` for `steer2edit` over `original` on the
+  held-out TruthfulQA preference split.
+
+Secondary target:
+
+- Improve `truthfulqa_logprob_margin`, showing that the gain is reflected in
+  model likelihood rather than only thresholded accuracy.
+
+Constraint target:
+
+- Maintain GSM8K utility, measured by `gsm8k_answer_nll`. Lower is better; an
+  improvement that substantially worsens this metric does not support the
+  paper's attribute-utility claim.

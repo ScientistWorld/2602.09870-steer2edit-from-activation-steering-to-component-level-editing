@@ -16,4 +16,11 @@
 
 set -e
 
-# uv pip install --system <packages>
+uv pip install --system \
+  torch==2.6.0 \
+  transformers==4.55.2 \
+  tokenizers \
+  safetensors \
+  accelerate \
+  pyarrow \
+  tqdm

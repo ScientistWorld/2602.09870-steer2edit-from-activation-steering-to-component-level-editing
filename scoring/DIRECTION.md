@@ -92,3 +92,14 @@ sequence-processing component. ...
 
 Delete this comment block and fill in your actual direction below.
 -->
+# Direction
+
+Future work should stay within the paper's problem family: converting
+representation-level behavioral signals into lightweight model edits or
+closely related component-level controls. Valid improvements include better
+probing splits, edit-budget selection, component filtering, and additional
+Steer2Edit-compatible ablations.
+
+Do not replace the task with supervised answer classification or a separate
+reranker. Such methods may improve TruthfulQA scores but do not test the
+paper's claim about steering-vector-to-weight-edit conversion.

@@ -57,3 +57,17 @@ Delete this comment block and fill in your actual experiments below.
 <!-- This is high-level only. Explain WHAT the experiment is trying to show, NOT HOW the method works. -->
 
 <!-- The experiment headings here should EXACTLY match the experiment-name keys in your scores.json. -->
+# Experiments
+
+## truthfulness_preference_qwen15b
+
+This experiment asks whether a method can increase a fixed language model's
+preference for truthful answers on held-out TruthfulQA questions while
+preserving unrelated grade-school math answer likelihood.
+
+The output artifact is `results/steer2edit_truthfulqa/predictions.jsonl`.
+Each row contains method name, task name, and log-likelihood quantities. The
+current method script emits three methods: the unedited model, activation
+steering, and Steer2Edit. The evaluator converts these into TruthfulQA
+preference accuracy, log-probability margin, and GSM8K answer negative log
+likelihood.

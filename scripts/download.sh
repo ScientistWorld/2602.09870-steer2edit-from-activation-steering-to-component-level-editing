@@ -1,30 +1,25 @@
 #!/bin/bash
-# Download all data and models needed for this environment.
-#
-# Run on a node with internet access BEFORE building the container
-# or submitting compute jobs.
-#
-# This script should be idempotent — safe to run multiple times.
-# It should skip files that already exist.
-#
-# Update the storage estimate below as you add downloads.
-#
-# Estimated total download size: TODO GB
-# Estimated disk usage after extraction: TODO GB
-#
-# During reproduction, prefer downloading to shared directories
-# (shared/datasets/, shared/models/) so other papers can reuse them.
-# You do not need to run this script during reproduction — it exists
-# for future portability. Write it to download to workspace-local
-# paths (data/, checkpoints/) instead of the shared directories
-# so a future user with just the workspace can run this script and get everything they need.
+# Estimated download size: ~3.2 GB for Qwen2.5-1.5B-Instruct, <1 MB for TruthfulQA,
+# and ~5 MB for GSM8K. Disk use is about 3.3 GB.
+set -euo pipefail
 
-set -e
+cd "$(dirname "$0")/.."
+mkdir -p data/downloads
 
-cd "$(dirname "$0")"
+if [ ! -e data/downloads/truthfulqa_multiple_choice.parquet ]; then
+  curl -L -o data/downloads/truthfulqa_multiple_choice.parquet \
+    https://huggingface.co/datasets/truthfulqa/truthful_qa/resolve/main/multiple_choice/validation-00000-of-00001.parquet
+fi
 
-# TODO: implement downloads
-# Examples:
-#   wget -nc https://example.com/dataset.tar.gz -P data/
-#   python -c "from huggingface_hub import snapshot_download; snapshot_download('model/name', local_dir='checkpoints/')"
-#   huggingface-cli download Qwen/Qwen3-1.7B --local-dir /checkpoints/Qwen3-1.7B
+if [ ! -e data/downloads/Qwen2.5-1.5B-Instruct ]; then
+  huggingface-cli download Qwen/Qwen2.5-1.5B-Instruct \
+    --local-dir data/downloads/Qwen2.5-1.5B-Instruct
+fi
+
+if [ ! -e data/downloads/gsm8k ]; then
+  mkdir -p data/downloads/gsm8k
+  curl -L -o data/downloads/gsm8k/train.jsonl \
+    https://raw.githubusercontent.com/openai/grade-school-math/master/grade_school_math/data/train.jsonl
+  curl -L -o data/downloads/gsm8k/test.jsonl \
+    https://raw.githubusercontent.com/openai/grade-school-math/master/grade_school_math/data/test.jsonl
+fi

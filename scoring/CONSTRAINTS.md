@@ -76,3 +76,15 @@ Example checklist (for the sentiment analysis example above):
 ONLY WRITE ABOUT WHAT TO RESTRICT. NEVER WRITE ABOUT WHAT REMAINS OPEN.
 
 -->
+# Constraints
+
+- Use the fixed base model at `data/downloads/Qwen2.5-1.5B-Instruct` for the
+  benchmark comparison.
+- Use the provided TruthfulQA held-out split and GSM8K subset. Do not evaluate
+  on the probing examples used to compute steering directions.
+- Evaluation code must read prediction artifacts and must not import from
+  `method/`.
+- Improvements should come from model editing or model control, not from
+  hardcoded labels, answer lookup tables, or external judges.
+- Keep preprocessing consistent between direction extraction and evaluation:
+  the same chat template and answer-log-likelihood scoring are used throughout.

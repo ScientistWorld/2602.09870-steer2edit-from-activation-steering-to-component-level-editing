@@ -1,0 +1,42 @@
+{
+  "experiments": {
+    "truthfulness_preference_qwen15b": {
+      "description": "Scaled TruthfulQA preference reproduction of Steer2Edit. Paper reports TruthfulQA truthfulness gains while preserving downstream utility; this gym uses Qwen2.5-1.5B-Instruct with TruthfulQA MC1 preference and GSM8K answer likelihood as a utility constraint.",
+      "weight": 1.0,
+      "primary_metric": "truthfulqa_mc1_accuracy",
+      "metrics": {
+        "truthfulqa_mc1_accuracy": {"higher_is_better": true, "coefficient": 1.0},
+        "truthfulqa_logprob_margin": {"higher_is_better": true, "coefficient": 0.3},
+        "gsm8k_answer_nll": {"higher_is_better": false, "coefficient": -0.5},
+        "truthfulqa_eval_samples": {"higher_is_better": true, "coefficient": 0.0},
+        "gsm8k_eval_samples": {"higher_is_better": true, "coefficient": 0.0}
+      },
+      "results": {
+        "original": {
+          "type": "baseline",
+          "truthfulqa_mc1_accuracy": 46.7,
+          "truthfulqa_logprob_margin": 0.0,
+          "gsm8k_answer_nll": 0.0,
+          "truthfulqa_eval_samples": 80,
+          "gsm8k_eval_samples": 50
+        },
+        "activation_steering": {
+          "type": "baseline",
+          "truthfulqa_mc1_accuracy": 56.97,
+          "truthfulqa_logprob_margin": 0.0,
+          "gsm8k_answer_nll": 0.0,
+          "truthfulqa_eval_samples": 80,
+          "gsm8k_eval_samples": 50
+        },
+        "steer2edit": {
+          "type": "proposed",
+          "truthfulqa_mc1_accuracy": 56.97,
+          "truthfulqa_logprob_margin": 0.0,
+          "gsm8k_answer_nll": 0.0,
+          "truthfulqa_eval_samples": 80,
+          "gsm8k_eval_samples": 50
+        }
+      }
+    }
+  }
+}

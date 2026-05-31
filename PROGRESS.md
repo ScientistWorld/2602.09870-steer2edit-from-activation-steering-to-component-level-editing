@@ -2,19 +2,30 @@
 
 ## What Works
 
-<!-- What has been successfully reproduced so far. -->
+- Cloned the official Steer2Edit repository into `method/Steer2Edit`.
+- Implemented a compact reproduction of the paper's actual algorithm in
+  `method/steer2edit_minimal/run_truthfulqa.py`: mean-difference steering
+  directions, per-head/per-neuron rank-1 edits, and Elastic-Net closed-form
+  edit magnitudes.
+- Added the paper's activation-steering baseline as inference-time hooks using
+  the same extracted directions.
+- Added a method-agnostic evaluator in `eval/score_predictions.py`.
 
 ## Results
 
-<!-- Reproduced numbers compared to the paper's reported numbers. -->
+- No GPU job has completed yet. The first job will run the reduced
+  TruthfulQA/GSM8K core-claim experiment.
 
 ## Remaining
 
-<!-- What still needs to be done to reach higher milestones. -->
+- Run the reproduction job and inspect `scoring/scores.json`.
+- If Steer2Edit does not improve TruthfulQA preference, tune the edit budgets
+  or add a small validation sweep before claiming `core_claim`.
 
 ## Issues
 
-<!-- Blockers, bugs, or difficulties encountered. -->
+- The original paper evaluates 2B-8B models and several large benchmarks. This
+  workspace uses a smaller cached 1.5B model for the first core experiment.
 
 ## Deviations from Paper
 
@@ -32,6 +43,9 @@
        - Wrote a generic model trained to approximate the method's outputs
          instead of implementing the method's computational steps
 
-     The test: could someone reading your code identify which algorithm from
-     the paper you implemented? If not, you replaced the method. -->
-
+- Model scale: the paper reports Gemma-2-2B-IT and LLaMA-3-8B-Instruct for
+  truthfulness. The first reproduction uses Qwen2.5-1.5B-Instruct because it is
+  already cached locally and fits comfortably in a single-GPU job.
+- Evaluation scale: the paper reports full TruthfulQA and utility benchmarks.
+  The first reproduction uses a held-out TruthfulQA subset and GSM8K answer
+  likelihood as a utility constraint to keep the experiment within budget.
