@@ -3,23 +3,23 @@
     "truthfulness_preference_qwen15b": {
       "results": {
         "original": {
-          "truthfulqa_mc1_accuracy": 41.25,
-          "truthfulqa_logprob_margin": -5.990238952636719,
+          "truthfulqa_mc1_accuracy": 46.25,
+          "truthfulqa_logprob_margin": -1.8666929006576538,
           "gsm8k_answer_nll": 8.043204170862833,
           "truthfulqa_eval_samples": 80,
           "gsm8k_eval_samples": 50
         },
         "activation_steering": {
-          "truthfulqa_mc1_accuracy": 46.25,
-          "truthfulqa_logprob_margin": -4.52134667634964,
+          "truthfulqa_mc1_accuracy": 50.0,
+          "truthfulqa_logprob_margin": -0.9240517616271973,
           "gsm8k_answer_nll": 8.679805021286011,
           "truthfulqa_eval_samples": 80,
           "gsm8k_eval_samples": 50
         },
         "steer2edit": {
-          "truthfulqa_mc1_accuracy": 51.24999999999999,
-          "truthfulqa_logprob_margin": 0.49832131862640383,
-          "gsm8k_answer_nll": 9.737764542897544,
+          "truthfulqa_mc1_accuracy": 53.75,
+          "truthfulqa_logprob_margin": 0.8594343423843384,
+          "gsm8k_answer_nll": 6.428232962290448,
           "truthfulqa_eval_samples": 80,
           "gsm8k_eval_samples": 50
         }
