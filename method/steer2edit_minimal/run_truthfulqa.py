@@ -10,6 +10,7 @@ edit magnitudes.
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import gc
 import re
@@ -153,6 +154,11 @@ def generate_probe_completions(
     max_new_tokens: int,
 ) -> list[ProbeCompletion]:
     probes: list[ProbeCompletion] = []
+    generation_config = copy.deepcopy(model.generation_config)
+    generation_config.do_sample = False
+    generation_config.temperature = None
+    generation_config.top_p = None
+    generation_config.top_k = None
     for pair in tqdm(pairs, desc="generate probes", ncols=90):
         prompt = chat_prompt(tokenizer, pair.question)
         toks = tokenizer(prompt, return_tensors="pt", add_special_tokens=True).to(device)
@@ -160,7 +166,7 @@ def generate_probe_completions(
             generated = model.generate(
                 **toks,
                 max_new_tokens=max_new_tokens,
-                do_sample=False,
+                generation_config=generation_config,
                 pad_token_id=tokenizer.eos_token_id,
             )
         new_tokens = generated[0, toks.input_ids.shape[1] :]

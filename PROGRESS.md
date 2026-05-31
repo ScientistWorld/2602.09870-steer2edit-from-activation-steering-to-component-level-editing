@@ -48,11 +48,17 @@
 - The same expanded run preserved the utility constraint: Steer2Edit GSM8K
   answer NLL was 6.57 versus 7.93 for the unedited model and 8.45 for
   activation steering.
+- Job `aa8008ec-9a8` completed the revised generated-probe reproduction. It
+  produced 121 locally classified generated probes (37 positive, 84 negative)
+  from 160 probe questions, then selected an attention-head-only edit
+  (`rho_attn=0.08`, `rho_mlp=-1.0`, `alpha=0.5`).
+- On the generated-probe setting, Steer2Edit reached 40.00% TruthfulQA MC1
+  accuracy versus 36.88% for the unedited model and 35.00% for activation
+  steering. It also improved the utility constraint: GSM8K answer NLL was 6.11
+  versus 7.95 for the unedited model and 7.90 for activation steering.
 
 ## Remaining
 
-- Submit and inspect the generated-probe Steer2Edit run. If it reproduces the
-  truthfulness/utility effect, update scores and restore `core_claim_plus`.
 - Higher milestones beyond `core_claim_plus` would require reproducing more of
   the paper's reported model families, datasets, and ablations.
 
@@ -79,6 +85,9 @@
 - Documentation template remnants were removed from briefing and scoring
   deliverables. Placeholder reference values for unreported log-probability and
   NLL metrics were removed from `scoring/reference.json`.
+- The generated-probe job emitted warnings from inherited sampling fields in
+  the model generation config despite deterministic decoding. The method script
+  now clears those sampling-only fields before probe generation.
 
 ## Deviations from Paper
 

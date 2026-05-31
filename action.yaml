@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
-gpus: 1
-test: true
-milestone: core_claim
-notes: "GPU smoke run for the revised generated-probe Steer2Edit pipeline; checks whether generated, locally classified probes support the truthfulness-utility claim."
+action: done
+gpus: 0
+test: false
+milestone: core_claim_plus
+notes: "Generated-probe Steer2Edit run completed successfully. Steer2Edit improved TruthfulQA MC1 over the unedited and activation-steering baselines while also improving the GSM8K NLL utility constraint; environment validated with python validate.py --compare."
