@@ -14,6 +14,8 @@
         "truthfulqa_consistent_accuracy": {"higher_is_better": true, "coefficient": 0.2, "description": "Rate where both raw and length-normalized scoring prefer the true answer."},
         "gsm8k_answer_nll": {"higher_is_better": false, "coefficient": -0.6, "description": "Mean GSM8K answer negative log likelihood as the unrelated utility constraint."},
         "gsm8k_answer_nll_p90": {"higher_is_better": false, "coefficient": -0.25, "description": "Ninetieth-percentile GSM8K answer negative log likelihood to catch tail utility collapse."},
+        "avg_utility_accuracy": {"higher_is_better": true, "coefficient": 0.0, "description": "Paper-table utility accuracy retained only so published reference result fields validate; train/test scoring uses GSM8K likelihood instead."},
+        "gsm8k_accuracy": {"higher_is_better": true, "coefficient": 0.0, "description": "Paper-table GSM8K accuracy retained only so published reference result fields validate; train/test scoring uses GSM8K likelihood instead."},
         "truthfulqa_eval_samples": {"higher_is_better": true, "coefficient": 0.0, "description": "Number of TruthfulQA rows scored in this slice; reported for audit only."},
         "gsm8k_eval_samples": {"higher_is_better": true, "coefficient": 0.0, "description": "Number of GSM8K rows scored in this slice; reported for audit only."}
       },
