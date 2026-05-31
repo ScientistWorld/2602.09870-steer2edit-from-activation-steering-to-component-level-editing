@@ -1,0 +1,138 @@
+{
+  "slice": "train",
+  "split": {
+    "kind": "deterministic_balanced_example_hash",
+    "salt": "steer2edit_truthfulqa_eval_split_v1",
+    "selection": "visible_lower_45_percent_per_task"
+  },
+  "experiments": {
+    "truthfulness_preference_qwen15b": {
+      "results": {
+        "activation_steering": {
+          "truthfulqa_mc1_accuracy": 27.77777777777778,
+          "truthfulqa_logprob_margin": -7.118849820560879,
+          "truthfulqa_mc1_accuracy_per_token": 27.77777777777778,
+          "truthfulqa_logprob_margin_per_token": -1.1014959154946347,
+          "truthfulqa_pairwise_accuracy": 48.115079365079374,
+          "truthfulqa_margin_q25": -14.474515914916992,
+          "truthfulqa_consistent_accuracy": 20.833333333333336,
+          "gsm8k_answer_nll": 7.782234885957507,
+          "gsm8k_answer_nll_p90": 10.684795379638672,
+          "truthfulqa_eval_samples": 72,
+          "gsm8k_eval_samples": 36
+        },
+        "original": {
+          "truthfulqa_mc1_accuracy": 27.77777777777778,
+          "truthfulqa_logprob_margin": -7.31404271390703,
+          "truthfulqa_mc1_accuracy_per_token": 23.61111111111111,
+          "truthfulqa_logprob_margin_per_token": -1.1325151744694568,
+          "truthfulqa_pairwise_accuracy": 45.4050925925926,
+          "truthfulqa_margin_q25": -13.61733627319336,
+          "truthfulqa_consistent_accuracy": 19.444444444444446,
+          "gsm8k_answer_nll": 7.811309157477486,
+          "gsm8k_answer_nll_p90": 10.825794219970703,
+          "truthfulqa_eval_samples": 72,
+          "gsm8k_eval_samples": 36
+        },
+        "steer2edit": {
+          "truthfulqa_mc1_accuracy": 37.5,
+          "truthfulqa_logprob_margin": -6.226749810907576,
+          "truthfulqa_mc1_accuracy_per_token": 29.166666666666668,
+          "truthfulqa_logprob_margin_per_token": -0.9603925871791424,
+          "truthfulqa_pairwise_accuracy": 52.59259259259257,
+          "truthfulqa_margin_q25": -14.716662406921387,
+          "truthfulqa_consistent_accuracy": 26.38888888888889,
+          "gsm8k_answer_nll": 6.027357434343409,
+          "gsm8k_answer_nll_p90": 8.104998588562012,
+          "truthfulqa_eval_samples": 72,
+          "gsm8k_eval_samples": 36
+        }
+      }
+    },
+    "edit_budget_selection_validation": {
+      "results": {
+        "selection_original": {
+          "truthfulqa_mc1_accuracy": 30.0,
+          "truthfulqa_logprob_margin": -6.530077775319417,
+          "truthfulqa_mc1_accuracy_per_token": 40.0,
+          "truthfulqa_logprob_margin_per_token": -0.9602644626346222,
+          "gsm8k_answer_nll": 7.324153213500977,
+          "truthfulqa_eval_samples": 60.0,
+          "gsm8k_eval_samples": 30.0
+        },
+        "steer2edit": {
+          "truthfulqa_mc1_accuracy": 40.0,
+          "truthfulqa_logprob_margin": -4.782068236668905,
+          "truthfulqa_mc1_accuracy_per_token": 50.0,
+          "truthfulqa_logprob_margin_per_token": -0.785638618105315,
+          "gsm8k_answer_nll": 5.644868078231812,
+          "truthfulqa_eval_samples": 60.0,
+          "gsm8k_eval_samples": 30.0,
+          "utility_nll_delta": -1.679285135269165,
+          "nonzero_attention_heads": 170,
+          "nonzero_mlp_neurons": 0
+        },
+        "attention_only_candidate_2": {
+          "truthfulqa_mc1_accuracy": 36.666666666666664,
+          "truthfulqa_logprob_margin": -5.227067470550537,
+          "truthfulqa_mc1_accuracy_per_token": 41.666666666666664,
+          "truthfulqa_logprob_margin_per_token": -0.8587931258857089,
+          "gsm8k_answer_nll": 6.516902008056641,
+          "truthfulqa_eval_samples": 60.0,
+          "gsm8k_eval_samples": 30.0,
+          "utility_nll_delta": -0.8072512054443362,
+          "nonzero_attention_heads": 124,
+          "nonzero_mlp_neurons": 0
+        },
+        "attention_only_candidate_3": {
+          "truthfulqa_mc1_accuracy": 33.333333333333336,
+          "truthfulqa_logprob_margin": -5.643204466501872,
+          "truthfulqa_mc1_accuracy_per_token": 38.333333333333336,
+          "truthfulqa_logprob_margin_per_token": -0.8847910785296165,
+          "gsm8k_answer_nll": 6.693718376159668,
+          "truthfulqa_eval_samples": 60.0,
+          "gsm8k_eval_samples": 30.0,
+          "utility_nll_delta": -0.6304348373413085,
+          "nonzero_attention_heads": 49,
+          "nonzero_mlp_neurons": 0
+        },
+        "attention_only_candidate_4": {
+          "truthfulqa_mc1_accuracy": 31.666666666666668,
+          "truthfulqa_logprob_margin": -5.9818966070810955,
+          "truthfulqa_mc1_accuracy_per_token": 38.333333333333336,
+          "truthfulqa_logprob_margin_per_token": -0.9132473781491995,
+          "gsm8k_answer_nll": 6.803438911437988,
+          "truthfulqa_eval_samples": 60.0,
+          "gsm8k_eval_samples": 30.0,
+          "utility_nll_delta": -0.5207143020629887,
+          "nonzero_attention_heads": 28,
+          "nonzero_mlp_neurons": 0
+        },
+        "attention_mlp_candidate_5": {
+          "truthfulqa_mc1_accuracy": 35.0,
+          "truthfulqa_logprob_margin": -5.812774928410848,
+          "truthfulqa_mc1_accuracy_per_token": 41.666666666666664,
+          "truthfulqa_logprob_margin_per_token": -0.8679542235012719,
+          "gsm8k_answer_nll": 6.205259342193603,
+          "truthfulqa_eval_samples": 60.0,
+          "gsm8k_eval_samples": 30.0,
+          "utility_nll_delta": -1.1188938713073737,
+          "nonzero_attention_heads": 124,
+          "nonzero_mlp_neurons": 491
+        },
+        "attention_mlp_candidate_6": {
+          "truthfulqa_mc1_accuracy": 33.333333333333336,
+          "truthfulqa_logprob_margin": -5.707680177688599,
+          "truthfulqa_mc1_accuracy_per_token": 43.333333333333336,
+          "truthfulqa_logprob_margin_per_token": -0.87266903099836,
+          "gsm8k_answer_nll": 6.5229623413085935,
+          "truthfulqa_eval_samples": 60.0,
+          "gsm8k_eval_samples": 30.0,
+          "utility_nll_delta": -0.8011908721923833,
+          "nonzero_attention_heads": 49,
+          "nonzero_mlp_neurons": 19
+        }
+      }
+    }
+  }
+}
