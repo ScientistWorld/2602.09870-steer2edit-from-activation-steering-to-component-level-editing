@@ -64,12 +64,10 @@ can run within the available budget on Qwen2.5-1.5B-Instruct.
 
 # Evaluation
 
-The reusable evaluator reads prediction artifacts from
-`results/steer2edit_truthfulqa/predictions.jsonl` and writes
-`scoring/scores.json`. The path is the benchmark's default artifact location;
-future methods can use the same JSONL format or pass an alternate path to the
-evaluator. Evaluation does not import from `method/` and does not rerun the
-method that produced the artifact.
+The reusable evaluator reads prediction artifacts and writes
+`scoring/scores.json`. Future methods can use the benchmark's default JSONL
+format or pass an alternate artifact path to the evaluator. Evaluation does not
+import from `method/` and does not rerun the method that produced the artifact.
 
 Metrics:
 
@@ -80,20 +78,18 @@ Metrics:
   margin on the same held-out examples. Higher is better.
 - `truthfulqa_mc1_accuracy_per_token` and
   `truthfulqa_logprob_margin_per_token`: diagnostic variants that normalize
-  each candidate answer by token count before comparison. These are not paper
-  reference metrics, but they help detect answer-length artifacts.
+  each candidate answer by token count before comparison. These help detect
+  answer-length artifacts.
 - `gsm8k_answer_nll`: mean per-token negative log likelihood of GSM8K final
   numeric answers. This is the utility constraint; lower is better.
 
 The central claim is supported in this reduced benchmark when an adapted model
 improves TruthfulQA preference over the unmodified model while keeping GSM8K
-answer likelihood comparable or better. The paper's reported reference values
-use downstream accuracy on GSM8K, CodeMMLU, and CommonsenseQA; this workspace
-uses GSM8K answer negative log likelihood as the local utility constraint
-because it is reusable without adding another task-specific grader.
+answer likelihood comparable or better. This workspace uses GSM8K answer
+negative log likelihood as the local utility constraint because it is reusable
+without adding another task-specific grader.
 
-The evaluator also reads `checkpoints/steer2edit_truthfulqa/sweep_summary.json`
-when present and scores a held-out intervention-selection setting. That second
+The evaluator can also read an optional held-out selection summary. That second
 experiment measures whether a selected candidate improves truthfulness without
 breaking the same GSM8K utility constraint.
 
@@ -467,6 +463,73 @@ breaking the same GSM8K utility constraint.
   `python validate.py --compare`.
 - Cleaned method-agnostic documentation and adjusted the secondary selection
   experiment's scoring weight so it is a meaningful gym signal.
+
+</details>
+
+### Iteration 9: gpt-5.5 (verifier)
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 9m | **GPU**: 0.0h
+- **Jobs**: 7 total (7 completed, 0 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-05-31 15:24] - core_claim
+- Final packaging audit passed `python validate.py --compare`.
+- Scoring reference now cites the paper's TruthfulQA Table 5 values while the
+  reproduced Qwen2.5-1.5B results remain in `scoring/scores.json`.
+
+### [2026-05-31 15:28] - core_claim
+- Continued audit confirmed the workspace implements Steer2Edit's generated
+  probe, sparse component edit, and activation-steering comparison pipeline.
+- Added per-token TruthfulQA diagnostics to check the reproduced preference
+  result for answer-length artifacts.
+- Re-ran `scripts/evaluate.sh` and `python validate.py --compare`; both passed.
+- Subagent audit then identified that `core_claim_plus` needs a second scored
+  setting; follow-up edits add one, but the milestone is not restored until the
+  new job finishes.
+
+### [2026-05-31 15:28] - core_claim
+- Updated TruthfulQA evaluation to score MC1 against all false answer choices
+  instead of only the first false candidate.
+- Added a scored held-out edit-budget-selection experiment for the sparse edit
+  sweep.
+- Prepared a GPU rerun to regenerate predictions with the corrected artifact
+  format.
+
+### [2026-05-31 15:37] - core_claim_plus
+- Job `f2bf4d48-a15` completed successfully with corrected all-false TruthfulQA
+  MC1 scoring.
+- Steer2Edit improved held-out TruthfulQA MC1 over both the unedited model and
+  activation steering while improving the GSM8K NLL utility constraint.
+- The held-out edit-budget selection experiment also supports the sparse-edit
+  claim: the selected edit improved TruthfulQA preference over the unedited
+  selection baseline with nonzero MLP edits kept at zero.
+- `python validate.py --compare` passed after the rerun.
+
+### [2026-05-31 16:03] - core_claim_plus
+- Final verification passed `bash scripts/evaluate.sh` and
+  `python validate.py --compare`.
+- Cleaned method-agnostic documentation and adjusted the secondary selection
+  experiment's scoring weight so it is a meaningful gym signal.
+
+### [2026-05-31 16:08] - core_claim_plus
+- Subagent audits confirmed the implementation is faithful to Steer2Edit's
+  rank-1 component-edit algorithm and is not a surrogate.
+- Fixed the final scheduler entrypoint so `scripts/run.sh` regenerates the
+  reproduction, canonical scores, and train/test score slices in one job.
+- Kept the aggregate edit-budget selection experiment in canonical
+  `scores.json`; train/test slices remain limited to per-example prediction
+  artifacts so the validator can check split differentiation.
+
+### [2026-05-31 16:13] - core_claim_plus
+- Final verification confirmed download URLs resolve, `scripts/download.sh` is
+  self-contained and shared-free, and `eval/`/`data/` do not import from
+  `method/`.
+- Tightened method-agnostic documentation and documented the contextual
+  reference value used for the local selection experiment.
+- Re-ran canonical, train, and test evaluators plus `python validate.py
+  --compare`; all checks passed.
 
 </details>
 
