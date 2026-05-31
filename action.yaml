@@ -1,5 +1,3 @@
-action: submit
-gpus: 1
-test: true
-milestone: core_claim
-notes: "Rerun the larger held-out TruthfulQA/GSM8K sweep with utility-feasible edit-budget selection after the prior expanded run chose an MLP edit that hurt GSM8K."
+action: done
+milestone: core_claim_plus
+notes: "Reproduced the core Steer2Edit truthfulness/utility claim on the minimum and expanded Qwen2.5-1.5B TruthfulQA/GSM8K settings; environment is packaged with reusable download, method, evaluation, and reproduction scripts."

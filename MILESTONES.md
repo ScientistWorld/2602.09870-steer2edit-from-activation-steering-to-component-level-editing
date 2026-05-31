@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -44,5 +44,14 @@
   answer NLL to 11.07, so this run does not advance beyond `core_claim`.
 - Tightened the validation selector to require utility preservation before the
   next expanded run.
+
+### [2026-05-31 16:05] - core_claim_plus
+- Job `f205ff91-100` reran the expanded split with utility-feasible selection.
+- Steer2Edit improved TruthfulQA MC1 accuracy to 47.92%, above the unedited
+  model at 41.25% and activation steering at 36.67%, on 240 held-out
+  TruthfulQA examples.
+- Steer2Edit also improved GSM8K answer NLL to 6.57, better than the unedited
+  model's 7.93 and activation steering's 8.45, on 100 GSM8K examples.
+- This reproduces the core claim beyond the minimum setting.
 
 ## Stop Justification

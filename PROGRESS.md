@@ -36,12 +36,20 @@
   100 GSM8K examples. Steer2Edit still improved TruthfulQA accuracy over both
   baselines, but the validation selector chose a mixed attention/MLP edit that
   worsened final GSM8K NLL.
+- Job `f205ff91-100` reran the expanded setting with the stricter utility
+  selector. The selected attention-only Steer2Edit edit reached 47.92%
+  TruthfulQA MC1 accuracy, above the unedited model at 41.25% and activation
+  steering at 36.67%.
+- The same expanded run preserved the utility constraint: Steer2Edit GSM8K
+  answer NLL was 6.57 versus 7.93 for the unedited model and 8.45 for
+  activation steering.
 
 ## Remaining
 
-- Rerun the expanded held-out split with a stricter validation utility bound so
-  the selected edit budget must preserve GSM8K likelihood before it can be
-  chosen.
+- Higher milestones would require reproducing more of the paper's reported
+  model families, datasets, and ablations. The current environment validates
+  the central target-behavior/utility tradeoff on both a minimum and expanded
+  Qwen2.5-1.5B setting.
 
 ## Issues
 
@@ -60,6 +68,9 @@
   TruthfulQA gains were weighted too heavily relative to utility. The selector
   now rejects candidates whose validation GSM8K NLL increase exceeds the
   configured bound.
+- `scripts/reproduce.sh` now defaults to the expanded utility-feasible sweep,
+  so rerunning the final reproduction does not depend on scheduler-only
+  arguments in `scripts/run.sh`.
 
 ## Deviations from Paper
 
