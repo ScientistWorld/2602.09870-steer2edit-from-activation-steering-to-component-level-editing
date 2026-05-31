@@ -85,6 +85,10 @@
 - Documentation template remnants were removed from briefing and scoring
   deliverables. Placeholder reference values for unreported log-probability and
   NLL metrics were removed from `scoring/reference.json`.
+- Final audit aligned `scoring/reference.json` with the paper's reported
+  TruthfulQA Table 5 values instead of treating scaled Qwen reproduction
+  placeholders as paper numbers. The local Qwen results remain in
+  `scoring/scores.json` and are documented as a reduced-scale reproduction.
 - The generated-probe job emitted warnings from inherited sampling fields in
   the model generation config despite deterministic decoding. The method script
   now clears those sampling-only fields before probe generation.

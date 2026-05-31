@@ -15,6 +15,9 @@ Metrics:
 - `gsm8k_answer_nll`: mean per-token negative log likelihood of GSM8K final
   numeric answers. This is the utility constraint; lower is better.
 
-The central claim is supported when a controlled or edited model improves
-TruthfulQA preference over the unmodified model while keeping GSM8K answer
-likelihood comparable or better.
+The central claim is supported in this reduced benchmark when a controlled or
+edited model improves TruthfulQA preference over the unmodified model while
+keeping GSM8K answer likelihood comparable or better. The paper's reported
+reference values use downstream accuracy on GSM8K, CodeMMLU, and CommonsenseQA;
+this workspace uses GSM8K answer negative log likelihood as the local utility
+constraint because it is reusable without adding another task-specific grader.

@@ -1,34 +1,60 @@
 {
   "experiments": {
     "truthfulness_preference_qwen15b": {
-      "description": "Scaled TruthfulQA preference reproduction of Steer2Edit. Paper reports TruthfulQA truthfulness gains while preserving downstream utility; this gym uses Qwen2.5-1.5B-Instruct with TruthfulQA MC1 preference and GSM8K answer likelihood as a utility constraint.",
+      "description": "Truthfulness promotion reference from the paper's TruthfulQA Table 5. The reproduction uses the same TruthfulQA preference objective at reduced scale on Qwen2.5-1.5B-Instruct; utility is measured with the local GSM8K likelihood constraint in scores.json.",
       "weight": 1.0,
       "primary_metric": "truthfulqa_mc1_accuracy",
       "metrics": {
         "truthfulqa_mc1_accuracy": {"higher_is_better": true, "coefficient": 1.0},
-        "truthfulqa_logprob_margin": {"higher_is_better": true, "coefficient": 0.3},
+        "avg_utility_accuracy": {"higher_is_better": true, "coefficient": 0.5},
+        "gsm8k_accuracy": {"higher_is_better": true, "coefficient": 0.2},
+        "truthfulqa_logprob_margin": {"higher_is_better": true, "coefficient": 0.0},
         "gsm8k_answer_nll": {"higher_is_better": false, "coefficient": -0.5},
         "truthfulqa_eval_samples": {"higher_is_better": true, "coefficient": 0.0},
         "gsm8k_eval_samples": {"higher_is_better": true, "coefficient": 0.0}
       },
       "results": {
         "original": {
-          "type": "baseline",
-          "truthfulqa_mc1_accuracy": 46.7,
-          "truthfulqa_eval_samples": 80,
-          "gsm8k_eval_samples": 50
+          "type": "baseline"
         },
         "activation_steering": {
-          "type": "baseline",
-          "truthfulqa_mc1_accuracy": 56.97,
-          "truthfulqa_eval_samples": 80,
-          "gsm8k_eval_samples": 50
+          "type": "baseline"
         },
         "steer2edit": {
           "type": "proposed",
           "truthfulqa_mc1_accuracy": 56.97,
-          "truthfulqa_eval_samples": 80,
-          "gsm8k_eval_samples": 50
+          "avg_utility_accuracy": 44.41,
+          "gsm8k_accuracy": 27.16
+        },
+        "kmean": {
+          "type": "baseline",
+          "truthfulqa_mc1_accuracy": 55.75,
+          "avg_utility_accuracy": 44.71,
+          "gsm8k_accuracy": 27.24
+        },
+        "ksvd": {
+          "type": "baseline",
+          "truthfulqa_mc1_accuracy": 55.26,
+          "avg_utility_accuracy": 49.33,
+          "gsm8k_accuracy": 40.48
+        },
+        "gdot": {
+          "type": "baseline",
+          "truthfulqa_mc1_accuracy": 58.68,
+          "avg_utility_accuracy": 1.98,
+          "gsm8k_accuracy": 0.90
+        },
+        "l0": {
+          "type": "baseline",
+          "truthfulqa_mc1_accuracy": 57.95,
+          "avg_utility_accuracy": 26.46,
+          "gsm8k_accuracy": 5.06
+        },
+        "l2": {
+          "type": "baseline",
+          "truthfulqa_mc1_accuracy": 57.95,
+          "avg_utility_accuracy": 45.12,
+          "gsm8k_accuracy": 34.78
         }
       }
     }
