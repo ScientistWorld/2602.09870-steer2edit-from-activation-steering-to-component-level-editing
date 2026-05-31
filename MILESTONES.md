@@ -9,5 +9,23 @@
 - Scoring reference now cites the paper's TruthfulQA Table 5 values while the
   reproduced Qwen2.5-1.5B results remain in `scoring/scores.json`.
 
+### [2026-05-31 15:28] - core_claim
+- Continued audit confirmed the workspace implements Steer2Edit's generated
+  probe, sparse component edit, and activation-steering comparison pipeline.
+- Added per-token TruthfulQA diagnostics to check the reproduced preference
+  result for answer-length artifacts.
+- Re-ran `scripts/evaluate.sh` and `python validate.py --compare`; both passed.
+- Subagent audit then identified that `core_claim_plus` needs a second scored
+  setting; follow-up edits add one, but the milestone is not restored until the
+  new job finishes.
+
+### [2026-05-31 15:28] - core_claim
+- Updated TruthfulQA evaluation to score MC1 against all false answer choices
+  instead of only the first false candidate.
+- Added a scored held-out edit-budget-selection experiment for the sparse edit
+  sweep.
+- Prepared a GPU rerun to regenerate predictions with the corrected artifact
+  format.
+
 ## Stop Justification
-- Completed at milestone `core_claim`.
+- Not stopped; submitting an all-false MC1 and edit-budget-selection rerun.

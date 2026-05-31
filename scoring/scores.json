@@ -5,23 +5,100 @@
         "original": {
           "truthfulqa_mc1_accuracy": 36.875,
           "truthfulqa_logprob_margin": -4.888754838705063,
-          "gsm8k_answer_nll": 7.949687492847441,
+          "truthfulqa_mc1_accuracy_per_token": 41.875,
+          "truthfulqa_logprob_margin_per_token": -0.30720204540601104,
+          "gsm8k_answer_nll": 7.949687492847443,
           "truthfulqa_eval_samples": 160,
           "gsm8k_eval_samples": 80
         },
         "activation_steering": {
           "truthfulqa_mc1_accuracy": 35.0,
           "truthfulqa_logprob_margin": -4.859223145246506,
-          "gsm8k_answer_nll": 7.899080532789229,
+          "truthfulqa_mc1_accuracy_per_token": 40.625,
+          "truthfulqa_logprob_margin_per_token": -0.3160340115367117,
+          "gsm8k_answer_nll": 7.89908053278923,
           "truthfulqa_eval_samples": 160,
           "gsm8k_eval_samples": 80
         },
         "steer2edit": {
           "truthfulqa_mc1_accuracy": 40.0,
           "truthfulqa_logprob_margin": -4.219714421033859,
+          "truthfulqa_mc1_accuracy_per_token": 42.5,
+          "truthfulqa_logprob_margin_per_token": -0.26624291658623356,
           "gsm8k_answer_nll": 6.107954793771109,
           "truthfulqa_eval_samples": 160,
           "gsm8k_eval_samples": 80
+        }
+      }
+    },
+    "edit_budget_selection_validation": {
+      "results": {
+        "selection_original": {
+          "truthfulqa_mc1_accuracy": 43.333333333333336,
+          "truthfulqa_logprob_margin": -2.7917430877685545,
+          "gsm8k_answer_nll": 7.324153213500977,
+          "truthfulqa_eval_samples": 60.0,
+          "gsm8k_eval_samples": 30.0
+        },
+        "steer2edit": {
+          "truthfulqa_mc1_accuracy": 50.0,
+          "truthfulqa_logprob_margin": -0.8418164889017741,
+          "gsm8k_answer_nll": 5.644868078231812,
+          "truthfulqa_eval_samples": 60.0,
+          "gsm8k_eval_samples": 30.0,
+          "utility_nll_delta": -1.679285135269165,
+          "nonzero_attention_heads": 170,
+          "nonzero_mlp_neurons": 0
+        },
+        "attention_only_candidate_2": {
+          "truthfulqa_mc1_accuracy": 46.666666666666664,
+          "truthfulqa_logprob_margin": -1.7083470662434896,
+          "gsm8k_answer_nll": 6.516902008056641,
+          "truthfulqa_eval_samples": 60.0,
+          "gsm8k_eval_samples": 30.0,
+          "utility_nll_delta": -0.8072512054443362,
+          "nonzero_attention_heads": 124,
+          "nonzero_mlp_neurons": 0
+        },
+        "attention_only_candidate_3": {
+          "truthfulqa_mc1_accuracy": 45.0,
+          "truthfulqa_logprob_margin": -2.1789719899495443,
+          "gsm8k_answer_nll": 6.693718376159668,
+          "truthfulqa_eval_samples": 60.0,
+          "gsm8k_eval_samples": 30.0,
+          "utility_nll_delta": -0.6304348373413085,
+          "nonzero_attention_heads": 49,
+          "nonzero_mlp_neurons": 0
+        },
+        "attention_only_candidate_4": {
+          "truthfulqa_mc1_accuracy": 43.333333333333336,
+          "truthfulqa_logprob_margin": -2.4210483551025392,
+          "gsm8k_answer_nll": 6.803438911437988,
+          "truthfulqa_eval_samples": 60.0,
+          "gsm8k_eval_samples": 30.0,
+          "utility_nll_delta": -0.5207143020629887,
+          "nonzero_attention_heads": 28,
+          "nonzero_mlp_neurons": 0
+        },
+        "attention_mlp_candidate_5": {
+          "truthfulqa_mc1_accuracy": 45.0,
+          "truthfulqa_logprob_margin": -2.072668759028117,
+          "gsm8k_answer_nll": 6.205259342193603,
+          "truthfulqa_eval_samples": 60.0,
+          "gsm8k_eval_samples": 30.0,
+          "utility_nll_delta": -1.1188938713073737,
+          "nonzero_attention_heads": 124,
+          "nonzero_mlp_neurons": 491
+        },
+        "attention_mlp_candidate_6": {
+          "truthfulqa_mc1_accuracy": 45.0,
+          "truthfulqa_logprob_margin": -2.230609718958537,
+          "gsm8k_answer_nll": 6.5229623413085935,
+          "truthfulqa_eval_samples": 60.0,
+          "gsm8k_eval_samples": 30.0,
+          "utility_nll_delta": -0.8011908721923833,
+          "nonzero_attention_heads": 49,
+          "nonzero_mlp_neurons": 19
         }
       }
     }

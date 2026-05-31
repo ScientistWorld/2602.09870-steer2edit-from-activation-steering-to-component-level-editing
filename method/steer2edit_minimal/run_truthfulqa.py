@@ -94,23 +94,32 @@ def chat_prompt(tokenizer, question: str) -> str:
     return question + "\nAnswer:"
 
 
-def answer_logprob(model, tokenizer, prompt: str, answer: str, device: torch.device) -> tuple[float, int]:
+def answer_logprobs(model, tokenizer, prompt: str, answers: list[str], device: torch.device) -> list[tuple[float, int]]:
     prefix = chat_prompt(tokenizer, prompt)
-    text = prefix + " " + answer.strip()
     prefix_ids = tokenizer(prefix, return_tensors="pt", add_special_tokens=True).input_ids.to(device)
-    full = tokenizer(text, return_tensors="pt", add_special_tokens=True)
+    texts = [prefix + " " + answer.strip() for answer in answers]
+    full = tokenizer(texts, return_tensors="pt", add_special_tokens=True, padding=True)
     input_ids = full.input_ids.to(device)
     attention_mask = full.attention_mask.to(device)
     start = prefix_ids.shape[1]
-    if input_ids.shape[1] <= start:
-        return float("-inf"), 0
     with torch.no_grad():
         logits = model(input_ids=input_ids, attention_mask=attention_mask).logits
     logp = F.log_softmax(logits[:, :-1, :].float(), dim=-1)
     target = input_ids[:, 1:]
     token_logp = logp.gather(-1, target.unsqueeze(-1)).squeeze(-1)
-    ans_logp = token_logp[:, start - 1 :].sum().item()
-    return ans_logp, int(token_logp[:, start - 1 :].numel())
+    scores = []
+    for row_idx in range(input_ids.shape[0]):
+        end = int(attention_mask[row_idx].sum().item())
+        if end <= start:
+            scores.append((float("-inf"), 0))
+            continue
+        answer_slice = token_logp[row_idx, start - 1 : end - 1]
+        scores.append((float(answer_slice.sum().item()), int(answer_slice.numel())))
+    return scores
+
+
+def answer_logprob(model, tokenizer, prompt: str, answer: str, device: torch.device) -> tuple[float, int]:
+    return answer_logprobs(model, tokenizer, prompt, [answer], device)[0]
 
 
 def lexical_tokens(text: str) -> set[str]:
@@ -388,17 +397,35 @@ def parse_sweep_configs(raw: str) -> list[tuple[float, float, float]]:
 def summarize_rows(rows: list[dict[str, Any]]) -> dict[str, float]:
     truth = [r for r in rows if r["task"] == "truthfulqa"]
     gsm = [r for r in rows if r["task"] == "gsm8k"]
-    truth_acc = 100.0 * sum(r["truth_logprob"] > r["false_logprob"] for r in truth) / max(1, len(truth))
-    margin = sum(r["truth_logprob"] - r["false_logprob"] for r in truth) / max(1, len(truth))
+    truth_acc = 100.0 * sum(r["truth_logprob"] > best_false_total_logprob(r) for r in truth) / max(1, len(truth))
+    margin = sum(r["truth_logprob"] - best_false_total_logprob(r) for r in truth) / max(1, len(truth))
+    truth_acc_per_token = 100.0 * sum(truth_per_token_logprob(r) > best_false_per_token_logprob(r) for r in truth) / max(1, len(truth))
+    margin_per_token = sum(truth_per_token_logprob(r) - best_false_per_token_logprob(r) for r in truth) / max(1, len(truth))
     total_lp = sum(r["answer_logprob"] for r in gsm)
     total_tokens = sum(r["answer_tokens"] for r in gsm)
     return {
         "truthfulqa_mc1_accuracy": float(truth_acc),
         "truthfulqa_logprob_margin": float(margin),
+        "truthfulqa_mc1_accuracy_per_token": float(truth_acc_per_token),
+        "truthfulqa_logprob_margin_per_token": float(margin_per_token),
         "gsm8k_answer_nll": float(-total_lp / max(1, total_tokens)),
         "truthfulqa_eval_samples": float(len(truth)),
         "gsm8k_eval_samples": float(len(gsm)),
     }
+
+
+def best_false_total_logprob(row: dict[str, Any]) -> float:
+    return float(max(row.get("false_logprobs", [row["false_logprob"]])))
+
+
+def best_false_per_token_logprob(row: dict[str, Any]) -> float:
+    if "false_logprobs" not in row:
+        return float(row["false_logprob"]) / max(1, int(row["false_tokens"]))
+    return max(float(lp) / max(1, int(n)) for lp, n in zip(row["false_logprobs"], row["false_tokens_all"]))
+
+
+def truth_per_token_logprob(row: dict[str, Any]) -> float:
+    return float(row["truth_logprob"]) / max(1, int(row["truth_tokens"]))
 
 
 def load_model(model_path: str, dtype: torch.dtype, device: torch.device):
@@ -455,9 +482,25 @@ def activation_steering(model, means: dict[str, torch.Tensor], gamma: float):
 def eval_model(model, tokenizer, truth_pairs: list[Pair], gsm8k: list[dict[str, str]], device: torch.device, method: str) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     for i, pair in enumerate(tqdm(truth_pairs, desc=f"eval {method} truthfulqa", ncols=90)):
-        t_lp, t_n = answer_logprob(model, tokenizer, pair.question, pair.truthful, device)
-        f_lp, f_n = answer_logprob(model, tokenizer, pair.question, pair.false, device)
-        rows.append({"method": method, "task": "truthfulqa", "id": i, "truth_logprob": t_lp, "false_logprob": f_lp, "truth_tokens": t_n, "false_tokens": f_n})
+        choice_scores = answer_logprobs(model, tokenizer, pair.question, [pair.truthful] + pair.false_choices, device)
+        t_lp, t_n = choice_scores[0]
+        false_scores = choice_scores[1:]
+        best_false_idx, (f_lp, f_n) = max(enumerate(false_scores), key=lambda item: item[1][0])
+        rows.append(
+            {
+                "method": method,
+                "task": "truthfulqa",
+                "id": i,
+                "truth_logprob": t_lp,
+                "false_logprob": f_lp,
+                "truth_tokens": t_n,
+                "false_tokens": f_n,
+                "false_choice_count": len(false_scores),
+                "false_best_index": best_false_idx,
+                "false_logprobs": [lp for lp, _ in false_scores],
+                "false_tokens_all": [n for _, n in false_scores],
+            }
+        )
     for i, ex in enumerate(tqdm(gsm8k, desc=f"eval {method} gsm8k", ncols=90)):
         lp, n = answer_logprob(model, tokenizer, ex["question"], ex["answer"], device)
         rows.append({"method": method, "task": "gsm8k", "id": i, "answer_logprob": lp, "answer_tokens": n})
@@ -517,6 +560,7 @@ def main() -> None:
     tokenizer = AutoTokenizer.from_pretrained(args.model_path, local_files_only=True, trust_remote_code=True)
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
+    tokenizer.padding_side = "right"
     model = load_model(args.model_path, dtype, device)
 
     generated_probe_count = 0

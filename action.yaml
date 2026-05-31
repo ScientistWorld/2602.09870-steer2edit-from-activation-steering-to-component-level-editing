@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
+action: submit
 gpus: 1
 test: false
 milestone: core_claim
-notes: "Core Steer2Edit truthfulness reproduction is implemented, scored, documented, validated, and packaged. Final audit aligned reference.json with paper Table 5 while preserving reduced-scale Qwen scores."
+notes: "Rerun Steer2Edit with corrected TruthfulQA MC1 scoring against all false choices and emit the new edit-budget-selection experiment for possible core_claim_plus."

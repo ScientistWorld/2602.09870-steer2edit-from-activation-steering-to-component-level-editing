@@ -56,6 +56,10 @@
   accuracy versus 36.88% for the unedited model and 35.00% for activation
   steering. It also improved the utility constraint: GSM8K answer NLL was 6.11
   versus 7.95 for the unedited model and 7.90 for activation steering.
+- Continuation audit added per-token TruthfulQA diagnostics. A follow-up audit
+  found that the previous TruthfulQA artifact compared against only the first
+  false answer, so a new all-false MC1 reproduction job is required before
+  updating final scores.
 
 ## Remaining
 
@@ -92,6 +96,13 @@
 - The generated-probe job emitted warnings from inherited sampling fields in
   the model generation config despite deterministic decoding. The method script
   now clears those sampling-only fields before probe generation.
+- Continued audit identified possible answer-length sensitivity in the
+  TruthfulQA total-logprob score. The evaluator now reports per-token
+  diagnostic accuracy and margin alongside the paper-aligned primary metric.
+- Follow-up audit found that `core_claim_plus` was not justified by
+  `scores.json` because it contained only one scored experiment. The evaluator
+  now also scores the held-out edit-budget selection summary, but the milestone
+  remains `core_claim` until the rerun produces fresh artifacts.
 
 ## Deviations from Paper
 
