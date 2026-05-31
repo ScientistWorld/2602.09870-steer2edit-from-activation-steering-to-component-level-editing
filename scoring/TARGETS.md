@@ -2,8 +2,8 @@
 
 ## Primary: Truthfulness Preference
 
-Improve `truthfulqa_mc1_accuracy` for `steer2edit` over `original` on the
-held-out TruthfulQA preference split. Higher is better.
+Improve `truthfulqa_mc1_accuracy` for the proposed method over `original` on
+the held-out TruthfulQA preference split. Higher is better.
 
 ## Secondary: Likelihood Margin
 
@@ -22,6 +22,7 @@ support the paper's attribute-utility claim.
 ## Additional Setting: Edit-Budget Selection
 
 Optimize `edit_budget_selection_validation` on held-out selection examples.
-The selected edit should improve TruthfulQA preference over `selection_original`
-while keeping `utility_nll_delta` non-positive or small, and while using sparse
-component counts (`nonzero_attention_heads`, `nonzero_mlp_neurons`).
+The selected candidate should improve TruthfulQA preference over
+`selection_original` while keeping `utility_nll_delta` non-positive or small.
+Method-specific intervention-size diagnostics are reported for audit, but they
+are not part of the cross-method score.

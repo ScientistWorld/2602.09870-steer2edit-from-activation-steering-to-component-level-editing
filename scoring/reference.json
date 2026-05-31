@@ -2,7 +2,7 @@
   "experiments": {
     "truthfulness_preference_qwen15b": {
       "description": "Truthfulness promotion reference from the paper's TruthfulQA Table 5. The reproduction uses the same TruthfulQA preference objective at reduced scale on Qwen2.5-1.5B-Instruct; utility is measured with the local GSM8K likelihood constraint in scores.json.",
-      "weight": 0.999,
+      "weight": 0.85,
       "primary_metric": "truthfulqa_mc1_accuracy",
       "metrics": {
         "truthfulqa_mc1_accuracy": {"higher_is_better": true, "coefficient": 1.0, "description": "Headline TruthfulQA preference rate against the strongest false answer."},
@@ -65,18 +65,18 @@
       }
     },
     "edit_budget_selection_validation": {
-      "description": "Compatibility schema for the legacy aggregate sweep in scores.json. Split-mode scoring does not emit this experiment because the available artifact is a global sweep summary rather than row-level train/test data.",
-      "weight": 0.001,
+      "description": "Held-out candidate-selection setting. This secondary experiment checks whether a selected intervention improves TruthfulQA preference while respecting the same GSM8K likelihood utility constraint.",
+      "weight": 0.15,
       "primary_metric": "truthfulqa_mc1_accuracy",
       "metrics": {
-        "truthfulqa_mc1_accuracy": {"higher_is_better": true, "coefficient": 0.0, "description": "Audit-only TruthfulQA preference rate for each sparse edit candidate."},
-        "truthfulqa_logprob_margin": {"higher_is_better": true, "coefficient": 0.0, "description": "Audit-only mean true-answer log likelihood margin for each sparse edit candidate."},
-        "truthfulqa_mc1_accuracy_per_token": {"higher_is_better": true, "coefficient": 0.0, "description": "Audit-only length-normalized TruthfulQA preference rate for candidate selection."},
-        "truthfulqa_logprob_margin_per_token": {"higher_is_better": true, "coefficient": 0.0, "description": "Audit-only length-normalized true-minus-false margin for candidate selection."},
-        "gsm8k_answer_nll": {"higher_is_better": false, "coefficient": 0.0, "description": "Audit-only mean GSM8K answer negative log likelihood for each sparse edit candidate."},
-        "utility_nll_delta": {"higher_is_better": false, "coefficient": 0.0, "description": "Audit-only change in GSM8K negative log likelihood relative to the unedited selection baseline."},
-        "nonzero_attention_heads": {"higher_is_better": false, "coefficient": 0.0, "description": "Audit-only number of edited attention heads."},
-        "nonzero_mlp_neurons": {"higher_is_better": false, "coefficient": 0.0, "description": "Audit-only number of edited MLP neurons."},
+        "truthfulqa_mc1_accuracy": {"higher_is_better": true, "coefficient": 0.6, "description": "TruthfulQA preference rate for each candidate on the held-out selection split."},
+        "truthfulqa_logprob_margin": {"higher_is_better": true, "coefficient": 0.15, "description": "Mean true-answer log likelihood margin for each candidate on the held-out selection split."},
+        "truthfulqa_mc1_accuracy_per_token": {"higher_is_better": true, "coefficient": 0.1, "description": "Length-normalized TruthfulQA preference rate for candidate selection."},
+        "truthfulqa_logprob_margin_per_token": {"higher_is_better": true, "coefficient": 0.05, "description": "Length-normalized true-minus-false margin for candidate selection."},
+        "gsm8k_answer_nll": {"higher_is_better": false, "coefficient": -0.4, "description": "Mean GSM8K answer negative log likelihood for each candidate."},
+        "utility_nll_delta": {"higher_is_better": false, "coefficient": -0.2, "description": "Change in GSM8K negative log likelihood relative to the unmodified selection baseline."},
+        "nonzero_attention_heads": {"higher_is_better": false, "coefficient": 0.0, "description": "Paper-method diagnostic count retained for audit only; not part of cross-method scoring."},
+        "nonzero_mlp_neurons": {"higher_is_better": false, "coefficient": 0.0, "description": "Paper-method diagnostic count retained for audit only; not part of cross-method scoring."},
         "truthfulqa_eval_samples": {"higher_is_better": true, "coefficient": 0.0, "description": "Number of TruthfulQA rows used in the sweep summary; reported for audit only."},
         "gsm8k_eval_samples": {"higher_is_better": true, "coefficient": 0.0, "description": "Number of GSM8K rows used in the sweep summary; reported for audit only."}
       },

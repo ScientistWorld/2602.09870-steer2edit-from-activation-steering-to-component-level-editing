@@ -37,5 +37,11 @@
   selection baseline with nonzero MLP edits kept at zero.
 - `python validate.py --compare` passed after the rerun.
 
+### [2026-05-31 16:03] - core_claim_plus
+- Final verification passed `bash scripts/evaluate.sh` and
+  `python validate.py --compare`.
+- Cleaned method-agnostic documentation and adjusted the secondary selection
+  experiment's scoring weight so it is a meaningful gym signal.
+
 ## Stop Justification
 - Completed at milestone `core_claim_plus`.

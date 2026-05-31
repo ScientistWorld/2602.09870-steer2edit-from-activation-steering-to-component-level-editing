@@ -2,8 +2,10 @@
 
 The reusable evaluator reads prediction artifacts from
 `results/steer2edit_truthfulqa/predictions.jsonl` and writes
-`scoring/scores.json`. It does not import from `method/` and does not rerun any
-model-control or model-editing algorithm.
+`scoring/scores.json`. The path is the benchmark's default artifact location;
+future methods can use the same JSONL format or pass an alternate path to the
+evaluator. Evaluation does not import from `method/` and does not rerun the
+method that produced the artifact.
 
 Metrics:
 
@@ -19,14 +21,14 @@ Metrics:
 - `gsm8k_answer_nll`: mean per-token negative log likelihood of GSM8K final
   numeric answers. This is the utility constraint; lower is better.
 
-The central claim is supported in this reduced benchmark when a controlled or
-edited model improves TruthfulQA preference over the unmodified model while
-keeping GSM8K answer likelihood comparable or better. The paper's reported
-reference values use downstream accuracy on GSM8K, CodeMMLU, and CommonsenseQA;
-this workspace uses GSM8K answer negative log likelihood as the local utility
-constraint because it is reusable without adding another task-specific grader.
+The central claim is supported in this reduced benchmark when an adapted model
+improves TruthfulQA preference over the unmodified model while keeping GSM8K
+answer likelihood comparable or better. The paper's reported reference values
+use downstream accuracy on GSM8K, CodeMMLU, and CommonsenseQA; this workspace
+uses GSM8K answer negative log likelihood as the local utility constraint
+because it is reusable without adding another task-specific grader.
 
 The evaluator also reads `checkpoints/steer2edit_truthfulqa/sweep_summary.json`
-when present and scores the held-out edit-budget selection setting. That second
-experiment measures whether sparse candidate edits improve truthfulness without
+when present and scores a held-out intervention-selection setting. That second
+experiment measures whether a selected candidate improves truthfulness without
 breaking the same GSM8K utility constraint.
