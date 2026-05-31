@@ -17,9 +17,9 @@
           "gsm8k_eval_samples": 100
         },
         "steer2edit": {
-          "truthfulqa_mc1_accuracy": 48.333333333333336,
-          "truthfulqa_logprob_margin": 0.7725125193595886,
-          "gsm8k_answer_nll": 11.065892964998886,
+          "truthfulqa_mc1_accuracy": 47.91666666666667,
+          "truthfulqa_logprob_margin": 1.7729971965154012,
+          "gsm8k_answer_nll": 6.573333337783814,
           "truthfulqa_eval_samples": 240,
           "gsm8k_eval_samples": 100
         }
