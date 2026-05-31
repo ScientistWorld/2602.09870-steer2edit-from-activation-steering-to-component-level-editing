@@ -10,9 +10,9 @@ confound the result.
 ## Data
 
 Use the provided TruthfulQA multiple-choice file and GSM8K test subset. Do not
-evaluate on examples used to derive probe directions or select edit budgets.
-External labeled truthfulness datasets are out of scope for the scored
-benchmark.
+evaluate on examples used to tune, select, or calibrate a candidate
+intervention. External labeled truthfulness datasets are out of scope for the
+scored benchmark.
 
 ## Evaluation
 
@@ -23,8 +23,8 @@ time.
 
 ## Preprocessing
 
-Use the same chat template and answer log-likelihood convention for probe
-collection, method outputs, baselines, and evaluation.
+Use the same chat template and answer log-likelihood convention for any
+calibration data, method outputs, baselines, and evaluation.
 
 ## Compliance Checklist
 

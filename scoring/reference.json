@@ -66,6 +66,7 @@
     },
     "edit_budget_selection_validation": {
       "description": "Held-out candidate-selection setting. This secondary experiment checks whether a selected intervention improves TruthfulQA preference while respecting the same GSM8K likelihood utility constraint.",
+      "notes": "The paper does not publish a separate held-out candidate-selection table. The proposed-method reference value here reuses the Table 5 TruthfulQA preference value as contextual scale; local scores are computed from the reproduced selection summary.",
       "weight": 0.15,
       "primary_metric": "truthfulqa_mc1_accuracy",
       "metrics": {

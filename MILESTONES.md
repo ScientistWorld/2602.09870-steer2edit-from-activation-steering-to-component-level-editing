@@ -52,5 +52,14 @@
   `scores.json`; train/test slices remain limited to per-example prediction
   artifacts so the validator can check split differentiation.
 
+### [2026-05-31 16:13] - core_claim_plus
+- Final verification confirmed download URLs resolve, `scripts/download.sh` is
+  self-contained and shared-free, and `eval/`/`data/` do not import from
+  `method/`.
+- Tightened method-agnostic documentation and documented the contextual
+  reference value used for the local selection experiment.
+- Re-ran canonical, train, and test evaluators plus `python validate.py
+  --compare`; all checks passed.
+
 ## Stop Justification
 - Completed at milestone `core_claim_plus`.

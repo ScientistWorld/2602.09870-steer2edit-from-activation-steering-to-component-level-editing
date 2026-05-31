@@ -11,12 +11,13 @@ scale, `eval/` reads artifacts instead of importing `method/`, and
 
 ## Issues Found
 
-- Minor: the strict method-agnostic documentation leaked paper-specific
-  implementation language in `briefing/problem.md`, `briefing/evaluation.md`,
-  and especially `scoring/EXPERIMENTS.md`.
-- Minor: `scoring/reference.json` assigned the secondary selection experiment a
-  near-zero weight and zero coefficients, making it effectively audit-only even
-  though it appears in `scores.json`.
+- Minor: strict method-agnostic documentation still contained reproduced-method
+  artifact paths and paper-reference wording in `briefing/evaluation.md` and
+  `scoring/EXPERIMENTS.md`.
+- Minor: `scoring/reference.json` used the paper's headline TruthfulQA value as
+  contextual scale for the local selection experiment without an explicit note.
+- Cosmetic: a root-level Python `__pycache__/` directory was present after
+  validation.
 - Cosmetic/environmental: tracked root files `README.md` and `manifest.json`
   are mounted as character devices in this runtime, and tracked
   `trajectory/*.jsonl` files are absent from a read-only trajectory directory.
@@ -25,16 +26,18 @@ scale, `eval/` reads artifacts instead of importing `method/`, and
 
 ## Fixes Applied
 
-- Rewrote the strict method-agnostic docs to describe the benchmark task,
-  artifact contract, and selection experiment without exposing the paper's
-  internal mechanism.
-- Adjusted `scoring/reference.json` so the reproduced secondary experiment has
-  a modest 15% weight and nonzero coefficients for truthfulness and GSM8K
-  utility metrics. Paper-specific diagnostic counts remain zero-weight audit
-  fields.
+- Tightened the strict method-agnostic docs to describe the benchmark task,
+  artifact contract, and selection experiment without exposing method-specific
+  artifact paths.
+- Added an explicit `notes` field to `scoring/reference.json` documenting that
+  the selection experiment's proposed reference value is contextual because the
+  paper does not publish a separate held-out candidate-selection table.
+- Added Python cache patterns to `.gitignore` and removed the generated
+  root-level cache directory.
 - Verified public download URLs with `curl -I -L --max-time 15`.
-- Re-ran `bash scripts/evaluate.sh` and `python validate.py --compare`; both
-  passed after the documentation and scoring-rubric updates.
+- Re-ran `bash scripts/evaluate.sh`,
+  `bash scripts/evaluate_train.sh && bash scripts/evaluate_test.sh`, and
+  `python validate.py --compare`; all passed after the documentation updates.
 - Follow-up subagent audits confirmed the method code is not a surrogate and
   flagged that `scripts/run.sh` only scored existing artifacts. Updated
   `scripts/run.sh` to run `scripts/reproduce.sh`, `scripts/evaluate.sh`, and
