@@ -43,5 +43,14 @@
 - Cleaned method-agnostic documentation and adjusted the secondary selection
   experiment's scoring weight so it is a meaningful gym signal.
 
+### [2026-05-31 16:08] - core_claim_plus
+- Subagent audits confirmed the implementation is faithful to Steer2Edit's
+  rank-1 component-edit algorithm and is not a surrogate.
+- Fixed the final scheduler entrypoint so `scripts/run.sh` regenerates the
+  reproduction, canonical scores, and train/test score slices in one job.
+- Kept the aggregate edit-budget selection experiment in canonical
+  `scores.json`; train/test slices remain limited to per-example prediction
+  artifacts so the validator can check split differentiation.
+
 ## Stop Justification
 - Completed at milestone `core_claim_plus`.

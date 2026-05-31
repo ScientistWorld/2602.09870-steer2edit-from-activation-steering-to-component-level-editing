@@ -35,6 +35,14 @@ scale, `eval/` reads artifacts instead of importing `method/`, and
 - Verified public download URLs with `curl -I -L --max-time 15`.
 - Re-ran `bash scripts/evaluate.sh` and `python validate.py --compare`; both
   passed after the documentation and scoring-rubric updates.
+- Follow-up subagent audits confirmed the method code is not a surrogate and
+  flagged that `scripts/run.sh` only scored existing artifacts. Updated
+  `scripts/run.sh` to run `scripts/reproduce.sh`, `scripts/evaluate.sh`, and
+  the train/test scorers in sequence.
+- Kept train/test scoring on per-example prediction artifacts only. The
+  aggregate selection summary stays in canonical `scores.json`, because it
+  cannot produce differentiated train/test primary metrics without per-example
+  candidate artifacts.
 
 ## Final Judgment
 

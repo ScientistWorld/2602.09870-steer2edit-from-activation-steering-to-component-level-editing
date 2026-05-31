@@ -115,6 +115,15 @@
   now also scores the held-out edit-budget selection summary, but the milestone
   remained `core_claim` until the rerun produced fresh artifacts. Job
   `f2bf4d48-a15` produced those artifacts and restored `core_claim_plus`.
+- Final subagent audits found no algorithm-integrity issue: the runnable method
+  implements Steer2Edit's mean-difference steering directions, per-component
+  rank-1 edits, `W^T v` input directions, cosine importance scores, and
+  Elastic-Net soft-thresholded magnitudes.
+- Fixed final packaging so `scripts/run.sh` is self-contained: it now runs the
+  reproduction, canonical evaluation, and train/test score slices. The
+  aggregate selection summary remains in canonical `scores.json`; train/test
+  slices intentionally score only per-example prediction artifacts so their
+  primary metrics differ across the visible and hidden splits.
 
 ## Deviations from Paper
 
