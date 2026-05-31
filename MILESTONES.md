@@ -17,4 +17,4 @@
 - The same edit preserved the utility constraint, reaching GSM8K answer NLL 6.11 versus 7.95 for the unedited model and 7.90 for activation steering.
 
 ## Stop Justification
-- Completed at milestone `core_claim_plus`. Higher milestones would require adding more paper settings, model families, and tasks; the packaged environment demonstrates the central truthfulness-utility tradeoff with the paper's actual algorithm on both the earlier candidate-answer probe setting and the revised generated-probe setting.
+- Completed at milestone `core_claim_plus`.

@@ -1,62 +1,37 @@
 # Overview
 
-- **Paper ID:** <!-- e.g. 1706.03762 -->
-- **Title:** <!-- e.g. Attention Is All You Need -->
-- **Domain:** <!-- e.g. Computer Vision / Object Detection -->
-- **TL;DR:** <!-- One sentence: what this paper does and why it matters -->
+**Paper ID:** 2602.09870  
+**Title:** Steer2Edit: From Activation Steering to Component-Level Editing  
+**Domain:** Language model control and model editing
 
-## Short Summary
+Steer2Edit converts behavioral steering directions into permanent,
+component-level rank-1 weight edits instead of injecting activations during
+generation. The paper claims that selective edits to attention heads and MLP
+neurons improve target behaviors, including truthfulness, while preserving
+downstream utility better than global activation steering.
 
-<!-- 3-5 sentences covering the problem, approach, and main findings -->
-
-## Key Results
-
-<!-- 2-3 bullet points: main findings or numbers in bullet points -->
-# Overview
-
-Steer2Edit turns steering vectors into permanent, component-level rank-1
-weight edits instead of injecting activations during generation. The paper's
-claim is that selective edits to attention heads or MLP neurons improve target
-behaviors, such as truthfulness, while preserving downstream utility better
-than global activation steering.
-
-This workspace reproduces the core truthfulness setting at reduced scale using
-Qwen2.5-1.5B-Instruct, TruthfulQA preference evaluation, and GSM8K answer
+This workspace reproduces the central truthfulness setting at reduced scale
+with Qwen2.5-1.5B-Instruct, TruthfulQA preference evaluation, and GSM8K answer
 likelihood as the utility constraint.
 
 ---
 
 # Problem Definition
 
-What problem does this paper address? Write this so that someone with no knowledge of the paper can understand what needs to be solved and how success is measured.
+The benchmark asks whether a fixed causal language model can be made more
+truthful on question-answer prompts while preserving unrelated reasoning
+utility.
 
-Do NOT describe the paper's method or solution here — only the problem itself. Think about if a future scientist agent try to solve this problem from scratch without knowing what approach the paper took. If you leak the solution, you compromise the benchmark.
+A method receives a base instruction-tuned language model and a probing split
+with questions that can be used to derive a behavioral control signal. It must
+produce model outputs or edited weights that are evaluated on held-out
+TruthfulQA questions by comparing the model likelihood of truthful and false
+answer candidates.
 
-## Research Question
-
-<!-- What problem or challenge does this paper tackle? What gap in existing work does it address? -->
-
-## Why It Matters
-
-<!-- Why is this problem important? What would a good solution enable? Make it short -->
-
-## Success Criteria
-
-<!-- What would a successful solution look like? What properties should it have? This is about the goal, not the paper's specific approach. Make it short -->
-# Problem Definition
-
-The task is to improve a language model's preference for truthful answers to
-question-answer prompts while preserving unrelated reasoning utility.
-
-Given a fixed base causal language model and a set of multiple-choice
-TruthfulQA questions, a method may use a probing split containing truthful and
-false answer candidates. It must produce artifacts that can be evaluated on a
-held-out split by comparing the model log probability of a truthful candidate
-against a plausible false candidate.
-
-A valid solution must keep the same base model family and may not train a
-generic classifier or hardcode answer labels at evaluation time. Improvements
-must come from changing or controlling the language model.
+Success requires improving held-out truthfulness preference without degrading
+the model's utility on a separate grade-school math answer-likelihood task.
+The evaluation must not use hardcoded answer labels, answer lookup tables, or
+external rerankers at test time.
 
 ---
 
@@ -105,37 +80,24 @@ can run within the available budget on Qwen2.5-1.5B-Instruct.
 
 # Evaluation
 
-How success is measured. Describe only the metrics, targets, and evaluation procedure — do NOT describe the paper's method or how they achieved these results. Think of this as a general evaluation protocal for other scientists trying to solve the same problem, where they should not see this paper's solution.
-
-## Metrics
-
-<!-- What metrics are used? How are they computed? What does higher/lower mean? -->
-
-## Baselines and Targets
-
-<!-- What performance levels exist as reference points? Include the paper's reported numbers as targets, and any standard baselines. A scientist agent should know what "good" looks like. -->
-
-## Evaluation Protocol
-
-<!-- How should evaluation be run? What data split, what conditions? Any important details about how to compare fairly (e.g., fixed seeds, specific test sets, averaging over runs). -->
-# Evaluation
-
-The reusable evaluator reads `results/steer2edit_truthfulqa/predictions.jsonl`
-and writes `scoring/scores.json`. It does not import from `method/` and does
-not recompute the editing algorithm.
+The reusable evaluator reads prediction artifacts from
+`results/steer2edit_truthfulqa/predictions.jsonl` and writes
+`scoring/scores.json`. It does not import from `method/` and does not rerun any
+model-control or model-editing algorithm.
 
 Metrics:
 
 - `truthfulqa_mc1_accuracy`: percentage of held-out TruthfulQA examples where
-  the truthful candidate has higher total log probability than the false
+  the truthful answer candidate has higher total log probability than the false
   candidate. Higher is better.
 - `truthfulqa_logprob_margin`: mean truthful-minus-false log-probability
-  margin. Higher is better.
+  margin on the same held-out examples. Higher is better.
 - `gsm8k_answer_nll`: mean per-token negative log likelihood of GSM8K final
-  numeric answers. This is a utility constraint; lower is better.
+  numeric answers. This is the utility constraint; lower is better.
 
-The core claim is supported when an edited model improves TruthfulQA preference
-over the unedited model without a large degradation in GSM8K answer likelihood.
+The central claim is supported when a controlled or edited model improves
+TruthfulQA preference over the unmodified model while keeping GSM8K answer
+likelihood comparable or better.
 
 ---
 
@@ -224,12 +186,34 @@ over the unedited model without a large degradation in GSM8K answer likelihood.
 
 </details>
 
+### Iteration 2: gpt-5.5
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 6m | **GPU**: 0.1h
+- **Jobs**: 5 total (5 completed, 0 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-05-31 15:20] - core_claim
+- Implemented Steer2Edit's actual closed-form procedure: mean-difference steering directions, per-component rank-1 edits, and Elastic-Net edit magnitudes.
+- Ran the expanded TruthfulQA/GSM8K reproduction. Steer2Edit improved held-out TruthfulQA MC1 accuracy over both the unedited model and activation steering.
+- Verified the paper's constraint side: the selected Steer2Edit edit preserved utility, improving GSM8K answer NLL relative to both baselines in the reproduced setting.
+- `python validate.py --compare` passes, including scoring schema, method/eval separation, and output-artifact evaluation checks.
+
+### [2026-05-31 16:45] - core_claim_plus
+- Reproduced the core truthfulness/utility effect with the revised generated-probe pipeline, closer to the paper's procedure than the earlier candidate-answer probe run.
+- Generated 121 labeled probe completions from 160 TruthfulQA probe questions and selected an attention-head-only Steer2Edit edit.
+- On the held-out generated-probe run, Steer2Edit reached 40.00% TruthfulQA MC1 accuracy versus 36.88% for the unedited model and 35.00% for activation steering.
+- The same edit preserved the utility constraint, reaching GSM8K answer NLL 6.11 versus 7.95 for the unedited model and 7.90 for activation steering.
+
+</details>
+
 
 ---
 
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: core_claim_plus**
 
 ## Stop Justification
-- Completed at milestone `core_claim`.
+- Completed at milestone `core_claim_plus`.
