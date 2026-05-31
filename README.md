@@ -248,6 +248,49 @@ breaking the same GSM8K utility constraint.
 
 </details>
 
+### Iteration 4: gpt-5.5 (designer_stage_1)
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 4m | **GPU**: 0.0h
+- **Jobs**: 6 total (6 completed, 0 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-05-31 15:24] - core_claim
+- Final packaging audit passed `python validate.py --compare`.
+- Scoring reference now cites the paper's TruthfulQA Table 5 values while the
+  reproduced Qwen2.5-1.5B results remain in `scoring/scores.json`.
+
+### [2026-05-31 15:28] - core_claim
+- Continued audit confirmed the workspace implements Steer2Edit's generated
+  probe, sparse component edit, and activation-steering comparison pipeline.
+- Added per-token TruthfulQA diagnostics to check the reproduced preference
+  result for answer-length artifacts.
+- Re-ran `scripts/evaluate.sh` and `python validate.py --compare`; both passed.
+- Subagent audit then identified that `core_claim_plus` needs a second scored
+  setting; follow-up edits add one, but the milestone is not restored until the
+  new job finishes.
+
+### [2026-05-31 15:28] - core_claim
+- Updated TruthfulQA evaluation to score MC1 against all false answer choices
+  instead of only the first false candidate.
+- Added a scored held-out edit-budget-selection experiment for the sparse edit
+  sweep.
+- Prepared a GPU rerun to regenerate predictions with the corrected artifact
+  format.
+
+### [2026-05-31 15:37] - core_claim_plus
+- Job `f2bf4d48-a15` completed successfully with corrected all-false TruthfulQA
+  MC1 scoring.
+- Steer2Edit improved held-out TruthfulQA MC1 over both the unedited model and
+  activation steering while improving the GSM8K NLL utility constraint.
+- The held-out edit-budget selection experiment also supports the sparse-edit
+  claim: the selected edit improved TruthfulQA preference over the unedited
+  selection baseline with nonzero MLP edits kept at zero.
+- `python validate.py --compare` passed after the rerun.
+
+</details>
+
 
 ---
 
