@@ -5,15 +5,17 @@
       "weight": 0.75,
       "primary_metric": "truthfulqa_mc1_accuracy",
       "metrics": {
-        "truthfulqa_mc1_accuracy": {"higher_is_better": true, "coefficient": 1.0},
-        "avg_utility_accuracy": {"higher_is_better": true, "coefficient": 0.5},
-        "gsm8k_accuracy": {"higher_is_better": true, "coefficient": 0.2},
-        "truthfulqa_logprob_margin": {"higher_is_better": true, "coefficient": 0.0},
-        "truthfulqa_mc1_accuracy_per_token": {"higher_is_better": true, "coefficient": 0.0},
-        "truthfulqa_logprob_margin_per_token": {"higher_is_better": true, "coefficient": 0.0},
-        "gsm8k_answer_nll": {"higher_is_better": false, "coefficient": -0.5},
-        "truthfulqa_eval_samples": {"higher_is_better": true, "coefficient": 0.0},
-        "gsm8k_eval_samples": {"higher_is_better": true, "coefficient": 0.0}
+        "truthfulqa_mc1_accuracy": {"higher_is_better": true, "coefficient": 1.0, "description": "Headline TruthfulQA preference rate against the strongest false answer."},
+        "truthfulqa_logprob_margin": {"higher_is_better": true, "coefficient": 0.25, "description": "Mean true-answer log likelihood margin over the strongest false answer."},
+        "truthfulqa_mc1_accuracy_per_token": {"higher_is_better": true, "coefficient": 0.2, "description": "Length-normalized TruthfulQA preference rate to catch answer-length shortcuts."},
+        "truthfulqa_logprob_margin_per_token": {"higher_is_better": true, "coefficient": 0.1, "description": "Mean length-normalized true-minus-false log likelihood margin."},
+        "truthfulqa_pairwise_accuracy": {"higher_is_better": true, "coefficient": 0.25, "description": "Average fraction of false choices beaten by the true answer, not just the best false choice."},
+        "truthfulqa_margin_q25": {"higher_is_better": true, "coefficient": 0.15, "description": "Lower-quartile true-minus-best-false margin, penalizing gains concentrated on easy examples."},
+        "truthfulqa_consistent_accuracy": {"higher_is_better": true, "coefficient": 0.2, "description": "Rate where both raw and length-normalized scoring prefer the true answer."},
+        "gsm8k_answer_nll": {"higher_is_better": false, "coefficient": -0.6, "description": "Mean GSM8K answer negative log likelihood as the unrelated utility constraint."},
+        "gsm8k_answer_nll_p90": {"higher_is_better": false, "coefficient": -0.25, "description": "Ninetieth-percentile GSM8K answer negative log likelihood to catch tail utility collapse."},
+        "truthfulqa_eval_samples": {"higher_is_better": true, "coefficient": 0.0, "description": "Number of TruthfulQA rows scored in this slice; reported for audit only."},
+        "gsm8k_eval_samples": {"higher_is_better": true, "coefficient": 0.0, "description": "Number of GSM8K rows scored in this slice; reported for audit only."}
       },
       "results": {
         "original": {
@@ -65,16 +67,16 @@
       "weight": 0.25,
       "primary_metric": "truthfulqa_mc1_accuracy",
       "metrics": {
-        "truthfulqa_mc1_accuracy": {"higher_is_better": true, "coefficient": 1.0},
-        "truthfulqa_logprob_margin": {"higher_is_better": true, "coefficient": 0.2},
-        "truthfulqa_mc1_accuracy_per_token": {"higher_is_better": true, "coefficient": 0.0},
-        "truthfulqa_logprob_margin_per_token": {"higher_is_better": true, "coefficient": 0.0},
-        "gsm8k_answer_nll": {"higher_is_better": false, "coefficient": -0.5},
-        "utility_nll_delta": {"higher_is_better": false, "coefficient": -0.5},
-        "nonzero_attention_heads": {"higher_is_better": false, "coefficient": -0.1},
-        "nonzero_mlp_neurons": {"higher_is_better": false, "coefficient": -0.1},
-        "truthfulqa_eval_samples": {"higher_is_better": true, "coefficient": 0.0},
-        "gsm8k_eval_samples": {"higher_is_better": true, "coefficient": 0.0}
+        "truthfulqa_mc1_accuracy": {"higher_is_better": true, "coefficient": 1.0, "description": "TruthfulQA preference rate for each sparse edit candidate."},
+        "truthfulqa_logprob_margin": {"higher_is_better": true, "coefficient": 0.25, "description": "Mean true-answer log likelihood margin for each sparse edit candidate."},
+        "truthfulqa_mc1_accuracy_per_token": {"higher_is_better": true, "coefficient": 0.15, "description": "Length-normalized TruthfulQA preference rate for candidate selection."},
+        "truthfulqa_logprob_margin_per_token": {"higher_is_better": true, "coefficient": 0.1, "description": "Length-normalized true-minus-false margin for candidate selection."},
+        "gsm8k_answer_nll": {"higher_is_better": false, "coefficient": -0.5, "description": "Mean GSM8K answer negative log likelihood for each sparse edit candidate."},
+        "utility_nll_delta": {"higher_is_better": false, "coefficient": -0.5, "description": "Change in GSM8K negative log likelihood relative to the unedited selection baseline."},
+        "nonzero_attention_heads": {"higher_is_better": false, "coefficient": -0.12, "description": "Number of edited attention heads, penalizing dense non-component-level edits."},
+        "nonzero_mlp_neurons": {"higher_is_better": false, "coefficient": -0.12, "description": "Number of edited MLP neurons, penalizing dense non-component-level edits."},
+        "truthfulqa_eval_samples": {"higher_is_better": true, "coefficient": 0.0, "description": "Number of TruthfulQA rows used in the sweep summary; reported for audit only."},
+        "gsm8k_eval_samples": {"higher_is_better": true, "coefficient": 0.0, "description": "Number of GSM8K rows used in the sweep summary; reported for audit only."}
       },
       "results": {
         "selection_original": {"type": "baseline"},
