@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: pending
+action: done
 gpus: 1
 test: false
 milestone: core_claim
-notes: ""
+notes: "Reproduced the core Steer2Edit truthfulness-utility claim with the paper's actual rank-1 component editing algorithm; validation passes and scores are written."
