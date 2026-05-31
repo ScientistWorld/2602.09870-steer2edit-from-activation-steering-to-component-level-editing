@@ -10,12 +10,8 @@ edit magnitudes.
 from __future__ import annotations
 
 import argparse
-import copy
 import json
-import math
-import os
 import random
-import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -316,9 +312,8 @@ def main() -> None:
     rows.extend(eval_model(model, tokenizer, eval_pairs, gsm8k, device, "original"))
     with activation_steering(model, means, args.steering_gamma):
         rows.extend(eval_model(model, tokenizer, eval_pairs, gsm8k, device, "activation_steering"))
-    edited = copy.deepcopy(model).to(device).eval()
-    apply_edits(edited, edits)
-    rows.extend(eval_model(edited, tokenizer, eval_pairs, gsm8k, device, "steer2edit"))
+    apply_edits(model, edits)
+    rows.extend(eval_model(model, tokenizer, eval_pairs, gsm8k, device, "steer2edit"))
 
     with open(args.results, "w") as f:
         for row in rows:

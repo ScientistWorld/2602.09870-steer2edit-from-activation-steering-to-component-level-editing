@@ -10,10 +10,13 @@
 - Added the paper's activation-steering baseline as inference-time hooks using
   the same extracted directions.
 - Added a method-agnostic evaluator in `eval/score_predictions.py`.
+- Continuation audit confirmed the method implementation contains the paper's
+  actual computational steps rather than a surrogate. Evaluation reads
+  prediction artifacts and does not import from `method/`.
 
 ## Results
 
-- No GPU job has completed yet. The first job will run the reduced
+- No GPU job output is present yet. The next job will run the reduced
   TruthfulQA/GSM8K core-claim experiment.
 
 ## Remaining
@@ -26,6 +29,9 @@
 
 - The original paper evaluates 2B-8B models and several large benchmarks. This
   workspace uses a smaller cached 1.5B model for the first core experiment.
+- Fixed a runtime risk from the previous setup: the edited model evaluation
+  deep-copied the full 1.5B model. Edits are now applied in-place after
+  original and activation-steering evaluation to reduce GPU memory pressure.
 
 ## Deviations from Paper
 
