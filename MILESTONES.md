@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Progress Log
 
@@ -26,5 +26,14 @@
 - The edited model worsened the GSM8K utility constraint, so the milestone is
   held at `method_runs` while a validation sweep searches for a better
   tradeoff.
+
+### [2026-05-31 15:35] - core_claim
+- Job `b7649e0e-fc1` completed the validation-sweep reproduction.
+- The selected Steer2Edit configuration improved TruthfulQA MC1 accuracy to
+  53.75%, above the unedited model at 46.25% and activation steering at 50.00%.
+- The selected edit also satisfied the utility constraint: GSM8K answer NLL was
+  6.43, better than the unedited model's 8.04 and activation steering's 8.68.
+- This supports the paper's central claim that component-level weight editing
+  can improve a target behavior while preserving unrelated model utility.
 
 ## Stop Justification

@@ -25,14 +25,18 @@
 - Steer2Edit reached 51.25% TruthfulQA MC1 accuracy and flipped the average
   TruthfulQA log-probability margin positive, but GSM8K answer NLL worsened to
   9.74.
+- Job `b7649e0e-fc1` completed the held-out edit-budget sweep. The selected
+  attention-head-only edit (`rho_attn=0.12`, `rho_mlp=-1.0`, `alpha=0.5`)
+  reached 53.75% TruthfulQA MC1 accuracy versus 46.25% for the unedited model
+  and 50.00% for activation steering.
+- The selected edit also improved the utility constraint: GSM8K answer NLL was
+  6.43 for Steer2Edit versus 8.04 for the unedited model and 8.68 for
+  activation steering.
 
 ## Remaining
 
-- Run the newly added validation sweep. The next job will select among several
-  Steer2Edit edit budgets on held-out validation examples before scoring the
-  final edited model.
-- Claim `core_claim` only if the selected configuration preserves the utility
-  constraint better while retaining the TruthfulQA improvement.
+- Run a larger held-out split with the same selection protocol to test whether
+  the core claim survives beyond the minimum reproduction setting.
 
 ## Issues
 
@@ -44,6 +48,9 @@
 - Added a held-out selection sweep for Steer2Edit edit budgets. It keeps the
   paper's algorithm fixed and varies only the Elastic-Net sparsity/mixture
   hyperparameters to find a better truthfulness-utility tradeoff.
+- The successful sweep shows the main failure mode was excessive MLP editing in
+  the first job; attention-only component edits preserved the control effect and
+  removed the GSM8K degradation on the reduced benchmark.
 
 ## Deviations from Paper
 

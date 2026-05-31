@@ -1,5 +1,5 @@
 action: submit
 gpus: 1
 test: true
-milestone: method_runs
-notes: "Run the Steer2Edit TruthfulQA/GSM8K reproduction with a held-out edit-budget sweep to improve the truthfulness-utility tradeoff before claiming core_claim."
+milestone: core_claim
+notes: "Run a larger held-out TruthfulQA/GSM8K sweep to test whether the Steer2Edit core claim holds beyond the minimum 80-sample evaluation."
