@@ -38,6 +38,4 @@
 - `python validate.py --compare` passed after the rerun.
 
 ## Stop Justification
-- Completed at milestone `core_claim_plus`. Higher milestones would require
-  larger model families, the paper's QwQ-32B probe judge, or additional paper
-  benchmark families beyond the available budget.
+- Completed at milestone `core_claim_plus`.

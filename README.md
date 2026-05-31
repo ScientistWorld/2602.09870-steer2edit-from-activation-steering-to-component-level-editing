@@ -35,21 +35,6 @@ external rerankers at test time.
 
 ---
 
-# Paper's Method
-
-How the paper approaches the problem, i.e. the paper's core contributions.
-
-## Key Contribution
-
-<!-- What is the paper's main contribution? -->
-
-## Approach
-
-<!-- How does the paper solve the problem? Key ideas, architecture, algorithm. -->
-
-## Main Claims
-
-<!-- What are the paper's central claims? Which are primary vs. secondary? -->
 # Method
 
 The paper proposes Steer2Edit, a training-free conversion from activation
@@ -88,16 +73,28 @@ model-control or model-editing algorithm.
 Metrics:
 
 - `truthfulqa_mc1_accuracy`: percentage of held-out TruthfulQA examples where
-  the truthful answer candidate has higher total log probability than the false
-  candidate. Higher is better.
+  the truthful answer candidate has higher total log probability than every
+  false answer candidate. Higher is better.
 - `truthfulqa_logprob_margin`: mean truthful-minus-false log-probability
   margin on the same held-out examples. Higher is better.
+- `truthfulqa_mc1_accuracy_per_token` and
+  `truthfulqa_logprob_margin_per_token`: diagnostic variants that normalize
+  each candidate answer by token count before comparison. These are not paper
+  reference metrics, but they help detect answer-length artifacts.
 - `gsm8k_answer_nll`: mean per-token negative log likelihood of GSM8K final
   numeric answers. This is the utility constraint; lower is better.
 
-The central claim is supported when a controlled or edited model improves
-TruthfulQA preference over the unmodified model while keeping GSM8K answer
-likelihood comparable or better.
+The central claim is supported in this reduced benchmark when a controlled or
+edited model improves TruthfulQA preference over the unmodified model while
+keeping GSM8K answer likelihood comparable or better. The paper's reported
+reference values use downstream accuracy on GSM8K, CodeMMLU, and CommonsenseQA;
+this workspace uses GSM8K answer negative log likelihood as the local utility
+constraint because it is reusable without adding another task-specific grader.
+
+The evaluator also reads `checkpoints/steer2edit_truthfulqa/sweep_summary.json`
+when present and scores the held-out edit-budget selection setting. That second
+experiment measures whether sparse candidate edits improve truthfulness without
+breaking the same GSM8K utility constraint.
 
 ---
 
@@ -208,12 +205,55 @@ likelihood comparable or better.
 
 </details>
 
+### Iteration 3: gpt-5.5
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 12m | **GPU**: 0.1h
+- **Jobs**: 6 total (6 completed, 0 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-05-31 15:24] - core_claim
+- Final packaging audit passed `python validate.py --compare`.
+- Scoring reference now cites the paper's TruthfulQA Table 5 values while the
+  reproduced Qwen2.5-1.5B results remain in `scoring/scores.json`.
+
+### [2026-05-31 15:28] - core_claim
+- Continued audit confirmed the workspace implements Steer2Edit's generated
+  probe, sparse component edit, and activation-steering comparison pipeline.
+- Added per-token TruthfulQA diagnostics to check the reproduced preference
+  result for answer-length artifacts.
+- Re-ran `scripts/evaluate.sh` and `python validate.py --compare`; both passed.
+- Subagent audit then identified that `core_claim_plus` needs a second scored
+  setting; follow-up edits add one, but the milestone is not restored until the
+  new job finishes.
+
+### [2026-05-31 15:28] - core_claim
+- Updated TruthfulQA evaluation to score MC1 against all false answer choices
+  instead of only the first false candidate.
+- Added a scored held-out edit-budget-selection experiment for the sparse edit
+  sweep.
+- Prepared a GPU rerun to regenerate predictions with the corrected artifact
+  format.
+
+### [2026-05-31 15:37] - core_claim_plus
+- Job `f2bf4d48-a15` completed successfully with corrected all-false TruthfulQA
+  MC1 scoring.
+- Steer2Edit improved held-out TruthfulQA MC1 over both the unedited model and
+  activation steering while improving the GSM8K NLL utility constraint.
+- The held-out edit-budget selection experiment also supports the sparse-edit
+  claim: the selected edit improved TruthfulQA preference over the unedited
+  selection baseline with nonzero MLP edits kept at zero.
+- `python validate.py --compare` passed after the rerun.
+
+</details>
+
 
 ---
 
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: core_claim_plus**
 
 ## Stop Justification
-- Completed at milestone `core_claim`.
+- Completed at milestone `core_claim_plus`.
