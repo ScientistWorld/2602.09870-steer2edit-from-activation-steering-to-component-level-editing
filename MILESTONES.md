@@ -55,3 +55,4 @@
 - This reproduces the core claim beyond the minimum setting.
 
 ## Stop Justification
+- Completed at milestone `core_claim_plus`.
