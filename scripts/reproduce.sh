@@ -1,17 +1,8 @@
 #!/bin/bash
+# End-to-end reproduction of the reference: method -> train-slice scores -> hidden-test scores.
 set -euo pipefail
-
 cd "$(dirname "$0")/.."
-
-if [ "$#" -eq 0 ]; then
-  set -- \
-    --sweep \
-    --probe_samples 96 \
-    --selection_samples 80 \
-    --eval_samples 240 \
-    --gsm8k_samples 100 \
-    --selection_gsm8k_samples 40
-fi
-
-bash scripts/method.sh "$@"
-bash scripts/evaluate.sh
+bash scripts/method.sh
+bash scripts/evaluate_train.sh
+cp scoring/scores_train.json scoring/scores.json
+bash scripts/evaluate_test.sh

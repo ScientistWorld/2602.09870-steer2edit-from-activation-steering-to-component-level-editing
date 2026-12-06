@@ -1,6 +1,5 @@
 #!/bin/bash
+# Activation-steering baseline only (the unedited model is scored by the evaluator itself).
 set -euo pipefail
-
 cd "$(dirname "$0")/.."
-python method/steer2edit_minimal/run_truthfulqa.py --rho_attn -1 --rho_mlp -1 "$@"
-bash scripts/evaluate.sh
+python method/steer2edit/pipeline.py --name steer2edit --steering_name activation_steering --steering_only "$@"
