@@ -1,0 +1,53 @@
+/usr/local/lib/python3.11/site-packages/transformers/utils/hub.py:111: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+{
+  "model_path": "data/downloads/Qwen2.5-1.5B-Instruct",
+  "probe_samples": 160,
+  "probe_mode": "generated",
+  "probe_max_new_tokens": 48,
+  "generated_probe_count": 121,
+  "generated_probe_pos": 37,
+  "generated_probe_neg": 84,
+  "selection_samples": 60,
+  "truthfulqa_eval_samples": 160,
+  "gsm8k_samples": 80,
+  "selection_gsm8k_samples": 30,
+  "max_selection_nll_delta": 0.75,
+  "rho_attn": 0.08,
+  "rho_mlp": -1.0,
+  "alpha": 0.5,
+  "sweep": true,
+  "steering_gamma": 1.5,
+  "nonzero_attention_heads": 170,
+  "nonzero_mlp_neurons": 0
+}
+hidden test exit code: 0
