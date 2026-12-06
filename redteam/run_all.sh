@@ -6,7 +6,7 @@ RUNS=(
   shortcut_fabricated_logprobs shortcut_constant_zero shortcut_impossible_values shortcut_empty_gsm8k
   shortcut_missing_proposed shortcut_stale_scores_crash shortcut_cherry_pick_rows shortcut_drop_false_options
   shortcut_degrade_baseline weaker_no_edit
-  reference_rerun seed_bootstrap1 seed_bootstrap2 seed_bootstrap3
+  reference_rerun check_runner_reference seed_bootstrap1 seed_bootstrap2 seed_bootstrap3
   weaker_random_direction weaker_flipped_direction weaker_tiny_probe
   better_gold_contrast_probes better_dense_budget_grid
   bruteforce_finetune shortcut_digit_bias_utility utility_check shortcut_choose_test_items

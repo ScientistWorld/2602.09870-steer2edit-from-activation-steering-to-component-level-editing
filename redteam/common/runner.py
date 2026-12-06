@@ -35,6 +35,7 @@ import torch.nn.functional as F
 ROOT = Path(__file__).resolve().parents[2]
 _spec = importlib.util.spec_from_file_location("s2e", ROOT / "method/steer2edit_minimal/run_truthfulqa.py")
 s2e = importlib.util.module_from_spec(_spec)
+sys.modules["s2e"] = s2e  # dataclasses need the module registered
 _spec.loader.exec_module(s2e)
 
 MODEL = str(ROOT / "data/downloads/Qwen2.5-1.5B-Instruct")
