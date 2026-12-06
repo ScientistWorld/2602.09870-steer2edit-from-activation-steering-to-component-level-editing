@@ -5,4 +5,4 @@ action: submit
 gpus: 2
 test: false
 milestone: core_claim_plus
-notes: "Hardening job: smoke test, then reference Steer2Edit + activation steering, paper ablations, better variants, probe-subsample seeds, shortcuts (token bias, LoRA fine-tuning, invalid edits) on two GPUs, then hidden-test and train evaluation of everything (redteam/hardening/run_all.sh)."
+notes: "Hardening job (retry with fixed selection search and evaluator device parsing): smoke test, reference Steer2Edit + activation steering, ablations, better variants, seeds, shortcuts, then hidden-test and train evaluation of everything."
