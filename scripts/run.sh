@@ -1,9 +1,6 @@
 #!/bin/bash
-set -euo pipefail
-
+# TEMPORARY (red-team iteration): run every red-team variant/shortcut and its hidden test.
+# Restored to the gym's original scripts/run.sh at the end of the iteration.
+set -uo pipefail
 cd /home/user
-
-bash scripts/reproduce.sh
-bash scripts/evaluate.sh
-bash scripts/evaluate_train.sh
-bash scripts/evaluate_test.sh
+bash redteam/run_all.sh
