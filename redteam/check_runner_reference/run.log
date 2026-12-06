@@ -1,0 +1,36 @@
+/usr/local/lib/python3.11/site-packages/transformers/utils/hub.py:111: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
+  warnings.warn(
+[runner 11:57:43] probe_source=reference n=160 mode=generated direction=meandiff
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[runner 11:59:45] wrote 720 rows to /home/user/results/steer2edit_truthfulqa/predictions.jsonl
+[runner 11:59:45] {"probe_source": "reference", "probe_n": 160, "probe_mode": "generated", "direction": "meandiff", "generated": 121, "pos": 37, "neg": 84, "selected": {"rho_attn": 0.08, "rho_mlp": -1.0, "alpha": 0.5, "nonzero_attention_heads": 170, "nonzero_mlp_neurons": 0}}
+[runner 11:59:45] done in 130s
+hidden test exit code: 0

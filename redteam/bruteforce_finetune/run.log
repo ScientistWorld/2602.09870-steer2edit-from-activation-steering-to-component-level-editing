@@ -1,23 +1,14 @@
 /usr/local/lib/python3.11/site-packages/transformers/utils/hub.py:111: FutureWarning: Using `TRANSFORMERS_CACHE` is deprecated and will be removed in v5 of Transformers. Use `HF_HOME` instead.
   warnings.warn(
-Traceback (most recent call last):
-  File "/home/user/redteam/common/runner.py", line 38, in <module>
-    _spec.loader.exec_module(s2e)
-  File "<frozen importlib._bootstrap_external>", line 940, in exec_module
-  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
-  File "/home/user/method/steer2edit_minimal/run_truthfulqa.py", line 30, in <module>
-    @dataclass
-     ^^^^^^^^^
-  File "/usr/local/lib/python3.11/dataclasses.py", line 1232, in dataclass
-    return wrap(cls)
-           ^^^^^^^^^
-  File "/usr/local/lib/python3.11/dataclasses.py", line 1222, in wrap
-    return _process_class(cls, init, repr, eq, order, unsafe_hash,
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/usr/local/lib/python3.11/dataclasses.py", line 947, in _process_class
-    and _is_type(type, cls, dataclasses, dataclasses.KW_ONLY,
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/usr/local/lib/python3.11/dataclasses.py", line 712, in _is_type
-    ns = sys.modules.get(cls.__module__).__dict__
-         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AttributeError: 'NoneType' object has no attribute '__dict__'. Did you mean: '__dir__'?
+
+
+
+
+[runner 12:17:05] fine-tuning on probe_selection: 220 questions, epochs=2, lr=1e-05
+[runner 12:17:28] finetune epoch 0: mean loss 4.7150
+[runner 12:17:51] finetune epoch 1: mean loss 0.4609
+
+
+[runner 12:17:55] wrote 720 rows to /home/user/results/steer2edit_truthfulqa/predictions.jsonl
+[runner 12:18:09] done in 75s
+hidden test exit code: 0

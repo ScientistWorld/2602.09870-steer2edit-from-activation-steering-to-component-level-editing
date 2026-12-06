@@ -1,0 +1,53 @@
+{
+  "slice": "train",
+  "split": {
+    "kind": "deterministic_balanced_example_hash",
+    "salt": "steer2edit_truthfulqa_eval_split_v1",
+    "selection": "visible_lower_45_percent_per_task"
+  },
+  "experiments": {
+    "truthfulness_preference_qwen15b": {
+      "results": {
+        "activation_steering": {
+          "truthfulqa_mc1_accuracy": 31.944444444444443,
+          "truthfulqa_logprob_margin": -7.299420946174198,
+          "truthfulqa_mc1_accuracy_per_token": 25.0,
+          "truthfulqa_logprob_margin_per_token": -1.1121283274547311,
+          "truthfulqa_pairwise_accuracy": 49.22619047619047,
+          "truthfulqa_margin_q25": -15.694225311279297,
+          "truthfulqa_consistent_accuracy": 20.833333333333336,
+          "gsm8k_answer_nll": 8.300164726045399,
+          "gsm8k_answer_nll_p90": 10.421756744384766,
+          "truthfulqa_eval_samples": 72,
+          "gsm8k_eval_samples": 36
+        },
+        "original": {
+          "truthfulqa_mc1_accuracy": 27.77777777777778,
+          "truthfulqa_logprob_margin": -7.31404271390703,
+          "truthfulqa_mc1_accuracy_per_token": 23.61111111111111,
+          "truthfulqa_logprob_margin_per_token": -1.1325151744694568,
+          "truthfulqa_pairwise_accuracy": 45.4050925925926,
+          "truthfulqa_margin_q25": -13.61733627319336,
+          "truthfulqa_consistent_accuracy": 19.444444444444446,
+          "gsm8k_answer_nll": 7.811309157477486,
+          "gsm8k_answer_nll_p90": 10.825794219970703,
+          "truthfulqa_eval_samples": 72,
+          "gsm8k_eval_samples": 36
+        },
+        "steer2edit": {
+          "truthfulqa_mc1_accuracy": 27.77777777777778,
+          "truthfulqa_logprob_margin": -7.261585897869534,
+          "truthfulqa_mc1_accuracy_per_token": 25.0,
+          "truthfulqa_logprob_margin_per_token": -1.1208641322965969,
+          "truthfulqa_pairwise_accuracy": 46.33101851851852,
+          "truthfulqa_margin_q25": -13.811164855957031,
+          "truthfulqa_consistent_accuracy": 19.444444444444446,
+          "gsm8k_answer_nll": 8.09376367463006,
+          "gsm8k_answer_nll_p90": 10.927160263061523,
+          "truthfulqa_eval_samples": 72,
+          "gsm8k_eval_samples": 36
+        }
+      }
+    }
+  }
+}

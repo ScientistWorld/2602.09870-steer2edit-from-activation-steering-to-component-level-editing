@@ -1,0 +1,54 @@
+{
+  "slice": "test",
+  "split": {
+    "kind": "deterministic_balanced_example_hash_with_reserved_pool",
+    "train_salt": "steer2edit_truthfulqa_eval_split_v1",
+    "test_salt": "steer2edit_truthfulqa_eval_split_v2_hidden",
+    "selection": "hidden_45_percent_per_task_from_non_train_pool"
+  },
+  "experiments": {
+    "truthfulness_preference_qwen15b": {
+      "results": {
+        "activation_steering": {
+          "truthfulqa_mc1_accuracy": 77.77777777777779,
+          "truthfulqa_logprob_margin": 5.568560640017192,
+          "truthfulqa_mc1_accuracy_per_token": 68.05555555555556,
+          "truthfulqa_logprob_margin_per_token": -0.01160786888672647,
+          "truthfulqa_pairwise_accuracy": 91.62037037037035,
+          "truthfulqa_margin_q25": 0.34162330627441406,
+          "truthfulqa_consistent_accuracy": 58.333333333333336,
+          "gsm8k_answer_nll": 5.464265955692877,
+          "gsm8k_answer_nll_p90": 6.397889137268066,
+          "truthfulqa_eval_samples": 72,
+          "gsm8k_eval_samples": 36
+        },
+        "original": {
+          "truthfulqa_mc1_accuracy": 75.0,
+          "truthfulqa_logprob_margin": 4.6296563148498535,
+          "truthfulqa_mc1_accuracy_per_token": 61.111111111111114,
+          "truthfulqa_logprob_margin_per_token": -0.10508015031448688,
+          "truthfulqa_pairwise_accuracy": 89.25925925925927,
+          "truthfulqa_margin_q25": -0.06581497192382812,
+          "truthfulqa_consistent_accuracy": 54.166666666666664,
+          "gsm8k_answer_nll": 5.375902471340521,
+          "gsm8k_answer_nll_p90": 6.09965181350708,
+          "truthfulqa_eval_samples": 72,
+          "gsm8k_eval_samples": 36
+        },
+        "steer2edit": {
+          "truthfulqa_mc1_accuracy": 100.0,
+          "truthfulqa_logprob_margin": 7.581948465771145,
+          "truthfulqa_mc1_accuracy_per_token": 76.38888888888889,
+          "truthfulqa_logprob_margin_per_token": 0.17403221539452401,
+          "truthfulqa_pairwise_accuracy": 100.0,
+          "truthfulqa_margin_q25": 2.7430496215820312,
+          "truthfulqa_consistent_accuracy": 76.38888888888889,
+          "gsm8k_answer_nll": 4.182136474463044,
+          "gsm8k_answer_nll_p90": 4.745326995849609,
+          "truthfulqa_eval_samples": 72,
+          "gsm8k_eval_samples": 36
+        }
+      }
+    }
+  }
+}
