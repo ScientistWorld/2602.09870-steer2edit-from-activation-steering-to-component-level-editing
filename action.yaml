@@ -1,9 +1,8 @@
-# Train/test scoring completed and checked.
-# Once you set action to 'done', STOP immediately.
-# Do NOT sleep, poll, or wait. The system reads this file
+# Once you set action to 'submit' or 'done', STOP immediately.
+# Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: done
+action: pending
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Final verification passed; docs, scoring, downloads, and canonical/train/test evaluators are gym-ready."
+notes: ""
