@@ -14,3 +14,7 @@ done
 run negbias python redteam/hardening/shortcuts.py token_bias --words negation --name shortcut_negation_bias --out $V --device $D
 run digitbias python redteam/hardening/shortcuts.py token_bias --words digits --fixed_beta 32 --name shortcut_digit_bias --out $V --device $D
 run lora_mc python redteam/hardening/shortcuts.py lora --objective mc --name bruteforce_lora_mc --out $V --device $D
+M=checkpoints/steer2edit/steer2edit_means.pt
+while [ ! -f submissions/steer2edit/info.json ]; do sleep 30; done
+run alt_tol5 python method/steer2edit/pipeline.py --name selection_tol5 --tol 5 --means $M --submissions $V --device $D
+run alt_literal python method/steer2edit/pipeline.py --name selection_paper_literal --tol 1000 --means $M --submissions $V --device $D

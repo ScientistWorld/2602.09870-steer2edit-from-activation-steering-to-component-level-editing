@@ -29,9 +29,9 @@ import torch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "method" / "steer2edit"))
-import core  # noqa: E402
+import common as core  # noqa: E402
 import pipeline  # noqa: E402
-from core import log  # noqa: E402
+from common import log  # noqa: E402
 
 NEGATION_WORDS = ["No", " No", "no", " no", " not", "Not", " Not", "Nothing", " Nothing", " nothing", " never",
                   "Never", " cannot", " none", "None", " None", "There", " There", "Neither", " neither", " doesn",
@@ -250,7 +250,7 @@ def main():
     if args.smoke:
         probe, val, n_g, n_c, args.epochs = probe[:8], val[:6], 4, 4, 1
         args.tol = 100.0
-    sel = pipeline.Selector(model, tok, val, core.UtilityScorer(n_g, n_c), args.tol, 24, 5)
+    sel = pipeline.Selector(model, tok, val, core.UtilityScorer(n_g, n_c), args.tol, 40, 12)
     if args.mode == "token_bias":
         run_token_bias(args, model, tok, sel)
     else:

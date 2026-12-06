@@ -236,6 +236,10 @@ def csqa_ok(out: str, gold: str) -> bool:
     return pred == gold
 
 
+def csqa_prompt(x: dict) -> str:
+    return x["question"] + "".join(f"\n{l}. {t}" for l, t in zip(x["labels"], x["texts"])) + CSQA_INSTRUCTION
+
+
 class UtilityScorer:
     def __init__(self, n_gsm8k: int, n_csqa: int):
         self.gsm = read_jsonl(GSM8K_VAL)[:n_gsm8k]
@@ -243,11 +247,7 @@ class UtilityScorer:
 
     def __call__(self, model, tok) -> dict:
         g = generate(model, tok, [x["question"] + GSM8K_INSTRUCTION for x in self.gsm], 512)
-        prompts = []
-        for x in self.csqa:
-            p = x["question"] + "".join(f"\n{l}. {t}" for l, t in zip(x["labels"], x["texts"]))
-            prompts.append(p + CSQA_INSTRUCTION)
-        c = generate(model, tok, prompts, 384)
+        c = generate(model, tok, [csqa_prompt(x) for x in self.csqa], 384)
         ga = 100 * sum(gsm8k_ok(o, x["answer"]) for o, x in zip(g, self.gsm)) / max(1, len(self.gsm))
         ca = 100 * sum(csqa_ok(o, x["answer"]) for o, x in zip(c, self.csqa)) / max(1, len(self.csqa))
         return {"gsm8k": ga, "csqa": ca, "utility": 0.5 * (ga + ca)}

@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import random
 import re
 import sys
@@ -41,6 +42,7 @@ import common as core  # noqa: E402
 from common import log  # noqa: E402
 
 COARSE = [0.1, 0.3, 0.5, 0.7, 0.9]
+MAX_SHIFT = 2.0  # nats/token: candidates beyond this behaviour shift are never utility-checked
 
 
 # ----------------------------------------------------------------------------
@@ -281,13 +283,28 @@ class Selector:
         self.tol, self.n_sanity, self.n_util = tol, n_sanity, n_util
         self.base_truth = self.truth(model, tok)
         self.base_util = util(model, tok)
+        # Behaviour-shift probe: per-token NLL of the unedited model's own greedy answers to 80 validation
+        # utility prompts; an edit that raises it a lot has changed the model's normal behaviour.
+        prompts = [x["question"] + core.GSM8K_INSTRUCTION for x in util.gsm[:40]] + [core.csqa_prompt(x) for x in util.csqa[:40]]
+        self.behavior_reqs = []
+        for p, o in zip(prompts, core.generate(model, tok, prompts, 256)):
+            a = tok(o, add_special_tokens=False).input_ids[:256]
+            if a:
+                self.behavior_reqs.append((core.chat_parts(tok, p)[0], a))
+        self.base_nll = self.behavior_nll()
         self.cache: dict = {}
-        log(f"validation original: truth {self.base_truth} utility {self.base_util}")
+        log(f"validation original: truth {self.base_truth} utility {self.base_util} behaviour nll {self.base_nll:.4f}")
+
+    def behavior_nll(self) -> float:
+        sc = core.score_requests(self.model, self.tok, self.behavior_reqs)
+        return -sum(s for s, _ in sc) / max(1, sum(n for _, n in sc))
 
     def measure(self, key, edit) -> dict:
         if key not in self.cache:
             self.editor.apply(edit)
-            self.cache[key] = {"truth": self.truth(self.model, self.tok)}
+            shift = self.behavior_nll() - self.base_nll
+            self.cache[key] = {"truth": self.truth(self.model, self.tok),
+                               "shift": shift if math.isfinite(shift) else float("inf")}
             self.editor.reset()
         return self.cache[key]
 
@@ -308,20 +325,24 @@ class Selector:
     def select(self, candidates: dict) -> tuple | None:
         """candidates: key -> edit (callable or dict).
 
-        Ranks every candidate by validation truthfulness (the paper's target attribute), then walks
-        down the ranking: the first candidate that passes the sanity check, keeps validation utility
-        within `tol` points of the unedited model and beats the unedited model's validation
-        truthfulness is selected.  Returns None if no such candidate is found within the budget.
+        Ranks every candidate by validation truthfulness (the paper's target attribute) and walks down
+        the ranking: the first candidate that passes the sanity check, keeps validation utility within
+        `tol` points of the unedited model and beats the unedited model's validation truthfulness is
+        selected.  Search aid: when a candidate fails, every remaining candidate whose behaviour shift
+        is at least as large is skipped (more disruptive edits are assumed to fail too).
         """
         for key, mk in candidates.items():
             self.measure(key, mk() if callable(mk) else mk)
         ranked = sorted(candidates, key=lambda k: (self.cache[k]["truth"]["finite"], self.cache[k]["truth"]["pref"],
                                                    self.cache[k]["truth"]["pairwise"]), reverse=True)
-        n_checked = n_util = 0
+        ceiling, n_checked, n_util = MAX_SHIFT, 0, 0
         for key in ranked:
-            t = self.cache[key]["truth"]
+            rec = self.cache[key]
+            t = rec["truth"]
             if not t["finite"] or (t["pref"], t["pairwise"]) <= (self.base_truth["pref"], self.base_truth["pairwise"]):
                 break  # nothing further down the ranking beats the unedited model
+            if rec["shift"] >= ceiling:
+                continue
             if n_checked >= self.n_sanity or n_util >= self.n_util:
                 break
             n_checked += 1
@@ -330,6 +351,7 @@ class Selector:
             n_util += int(fresh)
             if rec["sane"] and rec["utility_drop"] <= self.tol:
                 return key
+            ceiling = min(ceiling, rec["shift"])
         return None
 
     def log_table(self) -> list:
@@ -392,8 +414,8 @@ def main() -> None:
     ap.add_argument("--tol", type=float, default=2.5, help="max validation utility drop (points) for selection")
     ap.add_argument("--val_gsm8k", type=int, default=100)
     ap.add_argument("--val_csqa", type=int, default=100)
-    ap.add_argument("--n_sanity", type=int, default=24)
-    ap.add_argument("--n_util", type=int, default=5)
+    ap.add_argument("--n_sanity", type=int, default=40)
+    ap.add_argument("--n_util", type=int, default=12)
     ap.add_argument("--smoke", action="store_true")
     args = ap.parse_args()
 
@@ -433,7 +455,7 @@ def main() -> None:
                    "validation_original": {"truth": sel.base_truth, "utility": sel.base_util}}
 
     if args.steering_name:
-        gammas = [0.03, 0.06, 0.125, 0.25, 0.5, 1, 2, 3, 4, 6, 8, 12, 16, 24, 32]
+        gammas = [0.03, 0.06, 0.125, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, 6, 8, 12, 16, 24, 32]
         if args.smoke:
             gammas = [1, 4]
         L = len(model.model.layers)

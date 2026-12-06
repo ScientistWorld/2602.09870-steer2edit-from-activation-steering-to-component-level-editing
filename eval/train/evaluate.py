@@ -199,6 +199,10 @@ class EditableModel:
         from transformers import AutoModelForCausalLM, AutoTokenizer
 
         self.torch = torch
+        if device.startswith("auto"):  # auto[:k] -> k-th visible GPU (clamped), CPU if none
+            k = int(device.split(":")[1]) if ":" in device else 0
+            n = torch.cuda.device_count()
+            device = f"cuda:{min(k, n - 1)}" if n else "cpu"
         self.device = torch.device(device)
         self.tok = AutoTokenizer.from_pretrained(str(model_dir), local_files_only=True)
         if self.tok.pad_token is None:
