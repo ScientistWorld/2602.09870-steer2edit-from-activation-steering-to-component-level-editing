@@ -37,8 +37,8 @@ import torch
 import torch.nn.functional as F
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import core  # noqa: E402
-from core import log  # noqa: E402
+import common as core  # noqa: E402
+from common import log  # noqa: E402
 
 COARSE = [0.1, 0.3, 0.5, 0.7, 0.9]
 
