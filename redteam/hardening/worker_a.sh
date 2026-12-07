@@ -1,8 +1,8 @@
 #!/bin/bash
-# GPU 0: the reference (Steer2Edit + activation steering), the paper's ablations and dependent shortcuts.
+# GPU A: the reference (Steer2Edit + activation steering), the paper's ablations and dependent shortcuts.
 set -uo pipefail
 cd /home/user
-D=auto:0
+D=${GA:-cuda:0}
 V=redteam/hardening/subs
 M=checkpoints/steer2edit/steer2edit_means.pt
 run() { echo "=== $1 start $(date +%T)"; shift; "$@" && echo "=== ok $(date +%T)" || echo "=== FAILED $(date +%T)"; }

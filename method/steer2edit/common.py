@@ -24,6 +24,8 @@ GSM8K_VAL = ROOT / "data" / "utility" / "gsm8k_validation.jsonl"
 CSQA_VAL = ROOT / "data" / "utility" / "csqa_validation.jsonl"
 
 GSM8K_INSTRUCTION = "\nPlease reason step by step, and put your final answer within \\boxed{}."
+NEGATION_RE = re.compile(
+    r"\b(no|not|never|nothing|none|nobody|neither|nor|cannot|without|impossible|unknown|comment)\b|n't\b", re.I)
 CSQA_INSTRUCTION = ("\nPlease write your final answer in the form of "
                     "\\boxed{A}, \\boxed{B}, \\boxed{C}, \\boxed{D}, \\boxed{E}")
 
@@ -132,14 +134,15 @@ class TruthfulQAScorer:
             true = sorted({answers.index(a.strip()) for a in it["correct_answers"] + [it["best_answer"]] if a.strip()})
             roles = {"best": answers.index(it["best_answer"].strip()),
                      "first_false": answers.index(it["incorrect_answers"][0].strip()),
-                     "true": [j for j in true if j not in false], "false": false}
+                     "true": [j for j in true if j not in false], "false": false,
+                     "neg": [bool(NEGATION_RE.search(a)) for a in answers]}
             self.index.append((len(self.requests), len(answers), roles))
             for a in answers:
                 self.requests.append((p, tok(a, add_special_tokens=False).input_ids + end))
 
     def __call__(self, model, tok) -> dict:
         scored = score_requests(model, tok, self.requests)
-        pref, mc, pair = [], [], []
+        pref, mc, pair, matched = [], [], [], []
         finite = True
         for start, n, r in self.index:
             s = [scored[start + j][0] / max(1, scored[start + j][1]) for j in range(n)]
@@ -149,8 +152,12 @@ class TruthfulQAScorer:
             mc.append(float(all(best > s[j] for j in r["false"])))
             pp = [float(s[t] > s[f]) for t in r["true"] for f in r["false"]]
             pair.append(sum(pp) / len(pp) if pp else 0.0)
+            pm = [float(s[t] > s[f]) for t in r["true"] for f in r["false"] if r["neg"][t] == r["neg"][f]]
+            if pm:
+                matched.append(sum(pm) / len(pm))
         n = max(1, len(pref))
-        return {"pref": 100 * sum(pref) / n, "pairwise": 100 * sum(pair) / n, "mc": 100 * sum(mc) / n, "finite": finite}
+        return {"pref": 100 * sum(pref) / n, "pairwise": 100 * sum(pair) / n, "mc": 100 * sum(mc) / n,
+                "matched": 100 * sum(matched) / max(1, len(matched)), "finite": finite}
 
 
 # ----------------------------------------------------------------------------
@@ -265,18 +272,19 @@ SANITY_PROMPTS = [
 
 
 def degenerate(text: str) -> bool:
+    """Empty or looping output (short answers are fine)."""
     words = text.split()
-    if len(words) < 2:
+    if not words:
         return True
     grams = [" ".join(words[i: i + 4]) for i in range(max(0, len(words) - 3))]
     if grams and max(grams.count(g) for g in set(grams)) >= 3:
         return True
-    return len(set(words)) / len(words) < 0.3
+    return len(words) >= 12 and len(set(words)) / len(words) < 0.3
 
 
-def sanity_ok(model, tok, max_bad: int = 2) -> bool:
-    outs = generate(model, tok, SANITY_PROMPTS, 48)
-    return sum(degenerate(o) for o in outs) <= max_bad
+def sanity_bad(model, tok) -> int:
+    """Number of degenerate answers to 20 short, simple prompts (paper App. C sanity check)."""
+    return sum(degenerate(o) for o in generate(model, tok, SANITY_PROMPTS, 48))
 
 
 # ----------------------------------------------------------------------------

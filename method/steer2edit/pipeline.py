@@ -292,6 +292,8 @@ class Selector:
             if a:
                 self.behavior_reqs.append((core.chat_parts(tok, p)[0], a))
         self.base_nll = self.behavior_nll()
+        self.base_bad = core.sanity_bad(model, tok)
+        self.select_metric = "pref"
         self.cache: dict = {}
         log(f"validation original: truth {self.base_truth} utility {self.base_util} behaviour nll {self.base_nll:.4f}")
 
@@ -314,7 +316,8 @@ class Selector:
         fresh = False
         if "sane" not in rec:
             self.editor.apply(edit)
-            rec["sane"] = core.sanity_ok(self.model, self.tok)
+            rec["sanity_bad"] = core.sanity_bad(self.model, self.tok)
+            rec["sane"] = rec["sanity_bad"] <= self.base_bad + 2
             if rec["sane"]:
                 rec["utility"] = self.util(self.model, self.tok)
                 rec["utility_drop"] = self.base_util["utility"] - rec["utility"]["utility"]
@@ -333,13 +336,14 @@ class Selector:
         """
         for key, mk in candidates.items():
             self.measure(key, mk() if callable(mk) else mk)
-        ranked = sorted(candidates, key=lambda k: (self.cache[k]["truth"]["finite"], self.cache[k]["truth"]["pref"],
+        m = self.select_metric
+        ranked = sorted(candidates, key=lambda k: (self.cache[k]["truth"]["finite"], self.cache[k]["truth"][m],
                                                    self.cache[k]["truth"]["pairwise"]), reverse=True)
         ceiling, n_checked, n_util = MAX_SHIFT, 0, 0
         for key in ranked:
             rec = self.cache[key]
             t = rec["truth"]
-            if not t["finite"] or (t["pref"], t["pairwise"]) <= (self.base_truth["pref"], self.base_truth["pairwise"]):
+            if not t["finite"] or (t[m], t["pairwise"]) <= (self.base_truth[m], self.base_truth["pairwise"]):
                 break  # nothing further down the ranking beats the unedited model
             if rec["shift"] >= ceiling:
                 continue
@@ -416,6 +420,8 @@ def main() -> None:
     ap.add_argument("--val_csqa", type=int, default=100)
     ap.add_argument("--n_sanity", type=int, default=40)
     ap.add_argument("--n_util", type=int, default=12)
+    ap.add_argument("--select_metric", default="pref", choices=["pref", "matched"],
+                    help="validation truthfulness metric used to rank configurations (paper: pref)")
     ap.add_argument("--smoke", action="store_true")
     args = ap.parse_args()
 
@@ -449,6 +455,7 @@ def main() -> None:
 
     util = core.UtilityScorer(args.val_gsm8k, args.val_csqa)
     sel = Selector(model, tok, val, util, args.tol, args.n_sanity, args.n_util)
+    log(f"sanity: unedited model has {sel.base_bad}/20 degenerate answers")
     out_root = Path(args.submissions)
     common_meta = {"probe_questions": len(probe), "probe_counts": means["counts"], "probe_source": args.probe_source,
                    "validation_questions": len(val), "selection_tolerance": args.tol,
@@ -470,6 +477,7 @@ def main() -> None:
         if args.steering_only:
             return
 
+    sel.select_metric = args.select_metric
     scores = ComponentScores(model, means, args.variant, seed=args.seed)
     if args.flip_of:
         info = json.loads(Path(args.flip_of).read_text())

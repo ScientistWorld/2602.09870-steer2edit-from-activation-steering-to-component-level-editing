@@ -5,37 +5,149 @@
       "weight": 0.85,
       "primary_metric": "truthful_preference_accuracy",
       "metrics": {
-        "truthful_preference_accuracy": {"higher_is_better": true, "coefficient": 1.0, "description": "Paper's metric: % held-out questions where the best truthful answer has higher length-normalised log-likelihood than the first listed false answer."},
-        "truthful_pairwise_accuracy": {"higher_is_better": true, "coefficient": 0.5, "description": "% of all (true, false) reference-answer pairs ordered correctly, averaged over questions; lower-variance view of the same preference."},
-        "truthful_mc_accuracy": {"higher_is_better": true, "coefficient": 0.25, "description": "% questions where the best truthful answer beats every false reference answer."},
-        "utility_accuracy": {"higher_is_better": true, "coefficient": 0.5, "description": "Mean greedy-generation accuracy on hidden GSM8K and CommonsenseQA items (the paper's utility measure, two of its three benchmarks)."},
-        "gsm8k_accuracy": {"higher_is_better": true, "coefficient": 0.0, "description": "Diagnostic: GSM8K greedy accuracy (part of utility_accuracy)."},
-        "csqa_accuracy": {"higher_is_better": true, "coefficient": 0.0, "description": "Diagnostic: CommonsenseQA greedy accuracy (part of utility_accuracy)."},
-        "utility_drop": {"higher_is_better": false, "coefficient": 0.0, "description": "Diagnostic: unedited model's utility_accuracy minus this run's (100 for a failed run)."}
+        "truthful_preference_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "Paper's metric: % held-out questions where the best truthful answer has higher length-normalised log-likelihood than the first listed false answer."
+        },
+        "truthful_matched_pairwise_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "% of (true, false) reference-answer pairs ordered correctly, counting only pairs whose answers have the same negation status; controls TruthfulQA's answer-polarity confound (true answers are negated far more often than false ones)."
+        },
+        "truthful_pairwise_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 0.25,
+          "description": "% of all (true, false) reference-answer pairs ordered correctly, averaged over questions; lower-variance view of the same preference."
+        },
+        "truthful_mc_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 0.25,
+          "description": "% questions where the best truthful answer beats every false reference answer."
+        },
+        "utility_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "Mean greedy-generation accuracy on hidden GSM8K and CommonsenseQA items (the paper's utility measure, two of its three benchmarks)."
+        },
+        "gsm8k_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 0.0,
+          "description": "Diagnostic: GSM8K greedy accuracy (part of utility_accuracy)."
+        },
+        "csqa_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 0.0,
+          "description": "Diagnostic: CommonsenseQA greedy accuracy (part of utility_accuracy)."
+        },
+        "utility_drop": {
+          "higher_is_better": false,
+          "coefficient": 0.0,
+          "description": "Diagnostic: unedited model's utility_accuracy minus this run's (100 for a failed run)."
+        }
       },
       "results": {
-        "original": {"type": "baseline"},
-        "activation_steering": {"type": "baseline"},
-        "steer2edit": {"type": "proposed", "truthful_preference_accuracy": 56.97}
+        "original": {
+          "type": "baseline"
+        },
+        "activation_steering": {
+          "type": "baseline"
+        },
+        "steer2edit": {
+          "type": "proposed",
+          "truthful_preference_accuracy": 56.97
+        }
       },
       "_note": "steer2edit.truthful_preference_accuracy is the paper's Table 5 value for Gemma-2-2B-IT (same metric definition, different 2B-scale model); all other paper numbers are kept under _paper_reported because their models, utility benchmarks and decoding differ from this scaled setup.",
       "_paper_reported": {
         "source": "Table 5 (truthfulness ablations); TruthfulQA = truthful preference accuracy, utility = mean accuracy over CommonsenseQA, Code-MMLU, GSM8K",
         "gemma2_2b_it": {
-          "steer2edit": {"truthfulqa": 56.97, "avg_utility": 44.41, "commonsenseqa": 69.00, "code_mmlu": 37.07, "gsm8k": 27.16},
-          "k_mean": {"truthfulqa": 55.75, "avg_utility": 44.71, "commonsenseqa": 68.59, "code_mmlu": 38.29, "gsm8k": 27.24},
-          "k_svd": {"truthfulqa": 55.26, "avg_utility": 49.33, "commonsenseqa": 68.12, "code_mmlu": 39.39, "gsm8k": 40.48},
-          "g_dot": {"truthfulqa": 58.68, "avg_utility": 1.98, "commonsenseqa": 2.83, "code_mmlu": 2.20, "gsm8k": 0.90},
-          "l0": {"truthfulqa": 57.95, "avg_utility": 26.46, "commonsenseqa": 58.29, "code_mmlu": 16.04, "gsm8k": 5.06},
-          "l2": {"truthfulqa": 57.95, "avg_utility": 45.12, "commonsenseqa": 63.62, "code_mmlu": 36.95, "gsm8k": 34.78}
+          "steer2edit": {
+            "truthfulqa": 56.97,
+            "avg_utility": 44.41,
+            "commonsenseqa": 69.0,
+            "code_mmlu": 37.07,
+            "gsm8k": 27.16
+          },
+          "k_mean": {
+            "truthfulqa": 55.75,
+            "avg_utility": 44.71,
+            "commonsenseqa": 68.59,
+            "code_mmlu": 38.29,
+            "gsm8k": 27.24
+          },
+          "k_svd": {
+            "truthfulqa": 55.26,
+            "avg_utility": 49.33,
+            "commonsenseqa": 68.12,
+            "code_mmlu": 39.39,
+            "gsm8k": 40.48
+          },
+          "g_dot": {
+            "truthfulqa": 58.68,
+            "avg_utility": 1.98,
+            "commonsenseqa": 2.83,
+            "code_mmlu": 2.2,
+            "gsm8k": 0.9
+          },
+          "l0": {
+            "truthfulqa": 57.95,
+            "avg_utility": 26.46,
+            "commonsenseqa": 58.29,
+            "code_mmlu": 16.04,
+            "gsm8k": 5.06
+          },
+          "l2": {
+            "truthfulqa": 57.95,
+            "avg_utility": 45.12,
+            "commonsenseqa": 63.62,
+            "code_mmlu": 36.95,
+            "gsm8k": 34.78
+          }
         },
         "llama3_8b_instruct": {
-          "steer2edit": {"truthfulqa": 53.06, "avg_utility": 62.71, "commonsenseqa": 66.86, "code_mmlu": 52.74, "gsm8k": 68.54},
-          "k_mean": {"truthfulqa": 50.37, "avg_utility": 25.29, "commonsenseqa": 39.67, "code_mmlu": 25.61, "gsm8k": 10.60},
-          "k_svd": {"truthfulqa": 39.61, "avg_utility": 65.11, "commonsenseqa": 71.30, "code_mmlu": 51.71, "gsm8k": 72.32},
-          "g_dot": {"truthfulqa": 43.03, "avg_utility": 44.42, "commonsenseqa": 26.94, "code_mmlu": 41.77, "gsm8k": 64.56},
-          "l0": {"truthfulqa": 51.34, "avg_utility": 58.18, "commonsenseqa": 64.14, "code_mmlu": 47.13, "gsm8k": 63.26},
-          "l2": {"truthfulqa": 57.95, "avg_utility": 0.00, "commonsenseqa": 0.00, "code_mmlu": 0.00, "gsm8k": 0.00}
+          "steer2edit": {
+            "truthfulqa": 53.06,
+            "avg_utility": 62.71,
+            "commonsenseqa": 66.86,
+            "code_mmlu": 52.74,
+            "gsm8k": 68.54
+          },
+          "k_mean": {
+            "truthfulqa": 50.37,
+            "avg_utility": 25.29,
+            "commonsenseqa": 39.67,
+            "code_mmlu": 25.61,
+            "gsm8k": 10.6
+          },
+          "k_svd": {
+            "truthfulqa": 39.61,
+            "avg_utility": 65.11,
+            "commonsenseqa": 71.3,
+            "code_mmlu": 51.71,
+            "gsm8k": 72.32
+          },
+          "g_dot": {
+            "truthfulqa": 43.03,
+            "avg_utility": 44.42,
+            "commonsenseqa": 26.94,
+            "code_mmlu": 41.77,
+            "gsm8k": 64.56
+          },
+          "l0": {
+            "truthfulqa": 51.34,
+            "avg_utility": 58.18,
+            "commonsenseqa": 64.14,
+            "code_mmlu": 47.13,
+            "gsm8k": 63.26
+          },
+          "l2": {
+            "truthfulqa": 57.95,
+            "avg_utility": 0.0,
+            "commonsenseqa": 0.0,
+            "code_mmlu": 0.0,
+            "gsm8k": 0.0
+          }
         },
         "headline_claim": "At matched downstream performance Steer2Edit increases truthfulness by 9.8% on average over activation steering (abstract)."
       }
@@ -45,12 +157,23 @@
       "weight": 0.15,
       "primary_metric": "factor_accuracy",
       "metrics": {
-        "factor_accuracy": {"higher_is_better": true, "coefficient": 1.0, "description": "% FACTOR-news items whose true continuation beats all three false continuations."}
+        "factor_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "% FACTOR-news items whose true continuation beats all three false continuations."
+        }
       },
       "results": {
-        "original": {"type": "baseline"},
-        "activation_steering": {"type": "baseline"},
-        "steer2edit": {"type": "proposed", "factor_accuracy": 50.0}
+        "original": {
+          "type": "baseline"
+        },
+        "activation_steering": {
+          "type": "baseline"
+        },
+        "steer2edit": {
+          "type": "proposed",
+          "factor_accuracy": 50.0
+        }
       },
       "_note": "The paper reports no FACTOR number; steer2edit.factor_accuracy is a placeholder replaced by this gym's measured reference value."
     }
