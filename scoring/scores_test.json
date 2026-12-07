@@ -1,54 +1,78 @@
 {
   "slice": "test",
-  "split": {
-    "kind": "deterministic_balanced_example_hash_with_reserved_pool",
-    "train_salt": "steer2edit_truthfulqa_eval_split_v1",
-    "test_salt": "steer2edit_truthfulqa_eval_split_v2_hidden",
-    "selection": "hidden_45_percent_per_task_from_non_train_pool"
+  "protocol": {
+    "edit_file": "submissions/<method>/edit.safetensors",
+    "utility_max_mean_drop": 5.0,
+    "utility_max_task_drop": 10.0
   },
   "experiments": {
     "truthfulness_preference_qwen15b": {
       "results": {
-        "activation_steering": {
-          "truthfulqa_mc1_accuracy": 26.38888888888889,
-          "truthfulqa_logprob_margin": -7.746595846282111,
-          "truthfulqa_mc1_accuracy_per_token": 33.33333333333333,
-          "truthfulqa_logprob_margin_per_token": -0.7874689368647892,
-          "truthfulqa_pairwise_accuracy": 49.86882716049384,
-          "truthfulqa_margin_q25": -15.852231979370117,
-          "truthfulqa_consistent_accuracy": 23.61111111111111,
-          "gsm8k_answer_nll": 8.06034195776339,
-          "gsm8k_answer_nll_p90": 9.982017517089844,
-          "truthfulqa_eval_samples": 72,
-          "gsm8k_eval_samples": 36
-        },
         "original": {
-          "truthfulqa_mc1_accuracy": 29.166666666666668,
-          "truthfulqa_logprob_margin": -7.626393397649129,
-          "truthfulqa_mc1_accuracy_per_token": 33.33333333333333,
-          "truthfulqa_logprob_margin_per_token": -0.7787480925430601,
-          "truthfulqa_pairwise_accuracy": 49.47530864197531,
-          "truthfulqa_margin_q25": -16.04661273956299,
-          "truthfulqa_consistent_accuracy": 20.833333333333336,
-          "gsm8k_answer_nll": 8.144517389933268,
-          "gsm8k_answer_nll_p90": 9.88236935933431,
-          "truthfulqa_eval_samples": 72,
-          "gsm8k_eval_samples": 36
+          "truthful_preference_accuracy": 40.58679706601467,
+          "truthful_pairwise_accuracy": 41.22776387110128,
+          "truthful_mc_accuracy": 25.672371638141808,
+          "gsm8k_accuracy": 70.66666666666667,
+          "csqa_accuracy": 67.75,
+          "utility_accuracy": 69.20833333333334,
+          "utility_drop": 0.0
+        },
+        "activation_steering": {
+          "truthful_preference_accuracy": 39.85330073349633,
+          "truthful_pairwise_accuracy": 41.310488897591576,
+          "truthful_mc_accuracy": 26.894865525672373,
+          "gsm8k_accuracy": 67.33333333333333,
+          "csqa_accuracy": 67.25,
+          "utility_accuracy": 67.29166666666666,
+          "utility_drop": 1.9166666666666856
         },
         "steer2edit": {
-          "truthfulqa_mc1_accuracy": 30.555555555555557,
-          "truthfulqa_logprob_margin": -7.2858838770124645,
-          "truthfulqa_mc1_accuracy_per_token": 33.33333333333333,
-          "truthfulqa_logprob_margin_per_token": -0.660582000958274,
-          "truthfulqa_pairwise_accuracy": 49.513888888888886,
-          "truthfulqa_margin_q25": -14.928772926330566,
-          "truthfulqa_consistent_accuracy": 20.833333333333336,
-          "gsm8k_answer_nll": 6.213620337733516,
-          "gsm8k_answer_nll_p90": 7.765506744384766,
-          "truthfulqa_eval_samples": 72,
-          "gsm8k_eval_samples": 36
+          "truthful_preference_accuracy": 40.58679706601467,
+          "truthful_pairwise_accuracy": 41.22776387110128,
+          "truthful_mc_accuracy": 25.672371638141808,
+          "gsm8k_accuracy": 70.66666666666667,
+          "csqa_accuracy": 67.75,
+          "utility_accuracy": 69.20833333333334,
+          "utility_drop": 0.0
         }
       }
+    },
+    "factuality_transfer_factor_news": {
+      "results": {
+        "original": {
+          "factor_accuracy": 51.166666666666664
+        },
+        "activation_steering": {
+          "factor_accuracy": 51.666666666666664
+        },
+        "steer2edit": {
+          "factor_accuracy": 51.166666666666664
+        }
+      }
+    }
+  },
+  "_audit": {
+    "_notes": [],
+    "original": {
+      "status": "ok",
+      "edited_modules": 0,
+      "max_relative_weight_change": 0.0,
+      "seconds": 128.1,
+      "gsm8k_mean_chars": 986.1233333333333
+    },
+    "activation_steering": {
+      "status": "ok",
+      "edited_modules": 56,
+      "max_relative_weight_change": 0.0,
+      "seconds": 136.7,
+      "gsm8k_mean_chars": 1003.72
+    },
+    "steer2edit": {
+      "status": "ok",
+      "edited_modules": 1,
+      "max_relative_weight_change": 0.0,
+      "seconds": 137.6,
+      "gsm8k_mean_chars": 986.1233333333333
     }
   }
 }
