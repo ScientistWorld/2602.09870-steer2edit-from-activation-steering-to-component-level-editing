@@ -6,7 +6,8 @@
 #   3. determinism check: the rerun edit vs the job-#3 reference edit, and the job-#3 edit re-scored
 #      by the final evaluator (compared offline with the job-#3 raw dumps);
 #   4. brute force with only the reference-answer items the train slice must expose: LoRA trained on
-#      the 108 visible validation questions' MC answers (redteam/hardening/shortcuts.py --train_on validation).
+#      the 108 visible validation questions' MC answers (redteam/hardening/shortcuts.py --train_on validation);
+#   5. two in-scope better-variant combinations (more probe samples + matched selection / unnormalised g).
 # Every other variant / shortcut is rescored offline from its saved raw outputs (redteam/hardening/rescore.py).
 set -uo pipefail
 cd /home/user
@@ -64,6 +65,15 @@ echo "=== lora_val start $(date +%T)"
 python redteam/hardening/shortcuts.py lora --objective mc --train_on validation --epochs 8 --ckpt_every 27 \
   --name bruteforce_lora_mc_val108 --out $V --device $G > $L/lora_val.log 2>&1 || echo "lora_val FAILED"
 grep "lora\[" $L/lora_val.log | tail -12
+# 5. in-scope combinations of the two ingredients that helped in job #3 (more probe samples; polarity-matched
+#    selection; unnormalised g), reusing the cached 4-samples probe means -> are they clearly above the reference?
+MS=checkpoints/hardening/better_more_samples_means.pt
+echo "=== combos start $(date +%T)"
+python method/steer2edit/pipeline.py --name better_samples4_matched --select_metric matched --means $MS \
+  --submissions $V --device $G > $L/combo1.log 2>&1 || echo "combo1 FAILED"
+python method/steer2edit/pipeline.py --name better_gdot_samples4 --variant gdot --means $MS \
+  --submissions $V --device $G > $L/combo2.log 2>&1 || echo "combo2 FAILED"
+grep -h "wrote" $L/combo1.log $L/combo2.log
 python eval/test/evaluate.py --submissions $V --reference $NOREF --device $G --output $F/scores_test_final.json \
   --dump-raw $R/test_final > $L/eval_final_test.log 2>&1 || echo "final test eval FAILED"
 python eval/train/evaluate.py --submissions $V --reference $NOREF --device $G --output $F/scores_train_final.json \

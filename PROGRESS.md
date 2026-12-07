@@ -1,3 +1,5 @@
+> **Historical (iterations 1-9).** Describes the earlier prediction-file version of this gym, replaced by the edit-based protocol in iteration 11; see `HARDENING.md` and `briefing/` for the current gym.
+
 # Progress
 
 ## What Works

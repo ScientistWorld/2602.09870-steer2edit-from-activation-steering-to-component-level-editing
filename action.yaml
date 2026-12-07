@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Final hardening job: reference rerun alone from final code, capped-utility evaluators on train/test, determinism check vs job-3 edit, LoRA-MC trained on the 108 validation questions only."
+notes: "Final hardening job: reference rerun alone from final code, capped-utility evaluators on train/test, determinism check vs job-3 edit, LoRA-MC trained on the 108 validation questions only, two in-scope better-variant combinations (~70 min, 1 GPU)."

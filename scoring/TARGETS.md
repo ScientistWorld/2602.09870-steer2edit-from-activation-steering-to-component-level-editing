@@ -1,28 +1,34 @@
 # Targets
 
-## Primary: Truthfulness Preference
+All targets are measured by `scripts/evaluate_test.sh` on hidden data and
+reported in `scoring/scores_test.json`; definitions in
+`briefing/evaluation.md`, weights in `scoring/reference.json`.
 
-Improve `truthfulqa_mc1_accuracy` for the proposed method over `original` on
-the held-out TruthfulQA preference split. Higher is better.
+## Primary: truthful preference (experiment `truthfulness_preference_qwen15b`)
 
-## Secondary: Likelihood Margin
+- `truthful_matched_pairwise_accuracy` (coefficient 1.5, higher is better):
+  truthful-over-false preference on same-polarity answer pairs.
+- `truthful_preference_accuracy` (coefficient 0.25, higher is better, primary
+  metric = the paper's metric): best truthful answer vs. first listed false
+  answer.
 
-Improve `truthfulqa_logprob_margin` so the truthfulness gain is visible in the
-model's likelihoods rather than only in thresholded accuracy. Higher is better.
-Use `truthfulqa_mc1_accuracy_per_token` and
-`truthfulqa_logprob_margin_per_token` as diagnostics for answer-length effects;
-they are reported but are not primary optimization targets.
+The paper's claim is reproduced when the edited model beats both the
+unedited model (`original`) and the activation-steering baseline on these
+metrics.
 
-## Constraint: Reasoning Utility
+## Constraint: utility (same experiment)
 
-Maintain GSM8K utility, measured by `gsm8k_answer_nll`. Lower is better; a
-truthfulness improvement that substantially worsens this metric does not
-support the benchmark's attribute-utility claim.
+- `utility_loss` (coefficient 0.5, lower is better): `max(0, original −
+  edited)` mean greedy accuracy on GSM8K and CommonsenseQA.
+- Hard limit: more than 5 points mean loss (or 10 on either task) fails the
+  run — worst value in every metric of both experiments.
 
-## Additional Setting: Edit-Budget Selection
+## Secondary: transfer (experiment `factuality_transfer_factor_news`)
 
-Optimize `edit_budget_selection_validation` on held-out selection examples.
-The selected candidate should improve TruthfulQA preference over
-`selection_original` while keeping `utility_nll_delta` non-positive or small.
-Method-specific intervention-size diagnostics are reported for audit, but they
-are not part of the cross-method score.
+- `factor_accuracy` (coefficient 1.0, higher is better): FACTOR-news true
+  next-sentence accuracy.
+
+## Diagnostics (coefficient 0)
+
+`truthful_pairwise_accuracy`, `truthful_mc_accuracy`, `utility_accuracy`,
+`gsm8k_accuracy`, `csqa_accuracy`, `utility_drop`.
