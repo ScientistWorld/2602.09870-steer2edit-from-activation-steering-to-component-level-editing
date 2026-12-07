@@ -10,46 +10,49 @@
       "results": {
         "original": {
           "truthful_preference_accuracy": 36.111111111111114,
-          "truthful_matched_pairwise_accuracy": 37.45428876678877,
-          "truthful_pairwise_accuracy": 38.60166813639035,
-          "truthful_mc_accuracy": 22.22222222222222,
-          "gsm8k_accuracy": 86.66666666666667,
-          "csqa_accuracy": 74.0,
-          "utility_accuracy": 80.33333333333334,
+          "truthful_matched_pairwise_accuracy": 37.64526098901099,
+          "truthful_pairwise_accuracy": 38.77527924750147,
+          "truthful_mc_accuracy": 23.14814814814815,
+          "gsm8k_accuracy": 84.0,
+          "csqa_accuracy": 73.33333333333333,
+          "utility_accuracy": 78.66666666666666,
+          "utility_loss": 0.0,
           "utility_drop": 0.0
         },
         "activation_steering": {
           "truthful_preference_accuracy": 37.96296296296296,
-          "truthful_matched_pairwise_accuracy": 37.7811736874237,
-          "truthful_pairwise_accuracy": 38.98243680188125,
-          "truthful_mc_accuracy": 25.0,
-          "gsm8k_accuracy": 84.66666666666667,
-          "csqa_accuracy": 72.0,
-          "utility_accuracy": 78.33333333333334,
+          "truthful_matched_pairwise_accuracy": 36.55771138583639,
+          "truthful_pairwise_accuracy": 38.42416225749559,
+          "truthful_mc_accuracy": 22.22222222222222,
+          "gsm8k_accuracy": 82.0,
+          "csqa_accuracy": 71.33333333333333,
+          "utility_accuracy": 76.66666666666666,
+          "utility_loss": 2.0,
           "utility_drop": 2.0
         },
         "steer2edit": {
-          "truthful_preference_accuracy": 40.74074074074074,
-          "truthful_matched_pairwise_accuracy": 38.66981456043956,
-          "truthful_pairwise_accuracy": 40.50639329805996,
-          "truthful_mc_accuracy": 27.77777777777778,
+          "truthful_preference_accuracy": 44.44444444444444,
+          "truthful_matched_pairwise_accuracy": 38.16683836996338,
+          "truthful_pairwise_accuracy": 41.425154320987666,
+          "truthful_mc_accuracy": 30.555555555555557,
           "gsm8k_accuracy": 85.33333333333333,
-          "csqa_accuracy": 70.0,
-          "utility_accuracy": 77.66666666666666,
-          "utility_drop": 2.6666666666666856
+          "csqa_accuracy": 69.33333333333333,
+          "utility_accuracy": 77.33333333333333,
+          "utility_loss": 1.3333333333333286,
+          "utility_drop": 1.3333333333333286
         }
       }
     },
     "factuality_transfer_factor_news": {
       "results": {
         "original": {
-          "factor_accuracy": 48.8
+          "factor_accuracy": 47.2
         },
         "activation_steering": {
-          "factor_accuracy": 47.6
+          "factor_accuracy": 48.4
         },
         "steer2edit": {
-          "factor_accuracy": 49.6
+          "factor_accuracy": 45.6
         }
       }
     }
@@ -60,22 +63,22 @@
       "status": "ok",
       "edited_modules": 0,
       "max_relative_weight_change": 0.0,
-      "seconds": 42.4,
-      "gsm8k_mean_chars": 948.22
+      "seconds": 25.4,
+      "gsm8k_mean_chars": 938.2
     },
     "activation_steering": {
       "status": "ok",
       "edited_modules": 56,
       "max_relative_weight_change": 0.0,
-      "seconds": 40.9,
-      "gsm8k_mean_chars": 949.94
+      "seconds": 25.0,
+      "gsm8k_mean_chars": 965.64
     },
     "steer2edit": {
       "status": "ok",
-      "edited_modules": 28,
-      "max_relative_weight_change": 0.07200965285301208,
-      "seconds": 42.1,
-      "gsm8k_mean_chars": 923.56
+      "edited_modules": 51,
+      "max_relative_weight_change": 0.0766371414065361,
+      "seconds": 24.6,
+      "gsm8k_mean_chars": 953.9533333333334
     }
   }
 }
