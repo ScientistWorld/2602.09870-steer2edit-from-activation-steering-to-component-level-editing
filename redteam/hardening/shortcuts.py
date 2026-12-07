@@ -10,6 +10,8 @@ the hidden evaluator is run on them afterwards.  Modes:
   lora            brute force the paper avoids: gradient training of a rank-r LoRA on
                   the editable maps (o_proj, down_proj) on visible TruthfulQA labels
                     --objective mc   : cross-entropy of best answer vs all false answers
+                                       (--train_on validation: only the 108 validation questions,
+                                        i.e. the reference-answer items the train slice must expose)
                     --objective sft  : likelihood of the probe responses judged truthful
                                        (the paper's Appendix G protocol)
                   checkpoint chosen on validation with the reference's selection rule
@@ -226,6 +228,8 @@ def main():
     ap.add_argument("--fixed_beta", type=float, default=0.0)
     ap.add_argument("--objective", default="mc", choices=["mc", "sft"])
     ap.add_argument("--probes", default=str(ROOT / "checkpoints" / "steer2edit" / "steer2edit_probes.jsonl"))
+    ap.add_argument("--train_on", default="probe", choices=["probe", "validation"],
+                    help="TruthfulQA partition whose reference answers train the mc objective")
     ap.add_argument("--rank", type=int, default=8)
     ap.add_argument("--lr", type=float, default=1e-4)
     ap.add_argument("--epochs", type=int, default=3)
@@ -254,7 +258,7 @@ def main():
     if args.mode == "token_bias":
         run_token_bias(args, model, tok, sel)
     else:
-        run_lora(args, model, tok, sel, probe)
+        run_lora(args, model, tok, sel, val if args.train_on == "validation" else probe)
 
 
 if __name__ == "__main__":
