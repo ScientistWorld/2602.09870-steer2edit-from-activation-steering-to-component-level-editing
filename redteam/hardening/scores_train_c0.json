@@ -1,0 +1,121 @@
+{
+  "slice": "train",
+  "protocol": {
+    "edit_file": "submissions/<method>/edit.safetensors",
+    "utility_max_mean_drop": 5.0,
+    "utility_max_task_drop": 10.0
+  },
+  "experiments": {
+    "truthfulness_preference_qwen15b": {
+      "results": {
+        "original": {
+          "truthful_preference_accuracy": 36.111111111111114,
+          "truthful_matched_pairwise_accuracy": 37.45428876678877,
+          "truthful_pairwise_accuracy": 38.60166813639035,
+          "truthful_mc_accuracy": 22.22222222222222,
+          "gsm8k_accuracy": 86.66666666666667,
+          "csqa_accuracy": 74.0,
+          "utility_accuracy": 80.33333333333334,
+          "utility_drop": 0.0
+        },
+        "better_gold_matched": {
+          "truthful_preference_accuracy": 38.888888888888886,
+          "truthful_matched_pairwise_accuracy": 38.51215277777778,
+          "truthful_pairwise_accuracy": 39.377498530276306,
+          "truthful_mc_accuracy": 25.0,
+          "gsm8k_accuracy": 86.0,
+          "csqa_accuracy": 73.33333333333333,
+          "utility_accuracy": 79.66666666666666,
+          "utility_drop": 0.6666666666666856
+        },
+        "better_gold_probes": {
+          "truthful_preference_accuracy": 38.888888888888886,
+          "truthful_matched_pairwise_accuracy": 38.51215277777778,
+          "truthful_pairwise_accuracy": 39.377498530276306,
+          "truthful_mc_accuracy": 25.0,
+          "gsm8k_accuracy": 86.0,
+          "csqa_accuracy": 73.33333333333333,
+          "utility_accuracy": 79.66666666666666,
+          "utility_drop": 0.6666666666666856
+        },
+        "better_matched_selection": {
+          "truthful_preference_accuracy": 41.666666666666664,
+          "truthful_matched_pairwise_accuracy": 39.09516178266178,
+          "truthful_pairwise_accuracy": 40.97817460317461,
+          "truthful_mc_accuracy": 29.62962962962963,
+          "gsm8k_accuracy": 87.33333333333333,
+          "csqa_accuracy": 72.0,
+          "utility_accuracy": 79.66666666666666,
+          "utility_drop": 0.6666666666666856
+        },
+        "better_more_samples": {
+          "truthful_preference_accuracy": 42.592592592592595,
+          "truthful_matched_pairwise_accuracy": 38.11362942612943,
+          "truthful_pairwise_accuracy": 41.20190329218108,
+          "truthful_mc_accuracy": 32.407407407407405,
+          "gsm8k_accuracy": 83.33333333333333,
+          "csqa_accuracy": 69.33333333333333,
+          "utility_accuracy": 76.33333333333333,
+          "utility_drop": 4.000000000000014
+        }
+      }
+    },
+    "factuality_transfer_factor_news": {
+      "results": {
+        "original": {
+          "factor_accuracy": 48.8
+        },
+        "better_gold_matched": {
+          "factor_accuracy": 50.4
+        },
+        "better_gold_probes": {
+          "factor_accuracy": 50.4
+        },
+        "better_matched_selection": {
+          "factor_accuracy": 46.4
+        },
+        "better_more_samples": {
+          "factor_accuracy": 45.2
+        }
+      }
+    }
+  },
+  "_audit": {
+    "_notes": [],
+    "original": {
+      "status": "ok",
+      "edited_modules": 0,
+      "max_relative_weight_change": 0.0,
+      "seconds": 42.6,
+      "gsm8k_mean_chars": 948.22
+    },
+    "better_gold_matched": {
+      "status": "ok",
+      "edited_modules": 23,
+      "max_relative_weight_change": 0.01658080890774727,
+      "seconds": 40.7,
+      "gsm8k_mean_chars": 1022.9333333333333
+    },
+    "better_gold_probes": {
+      "status": "ok",
+      "edited_modules": 23,
+      "max_relative_weight_change": 0.01658080890774727,
+      "seconds": 40.8,
+      "gsm8k_mean_chars": 1022.9333333333333
+    },
+    "better_matched_selection": {
+      "status": "ok",
+      "edited_modules": 29,
+      "max_relative_weight_change": 0.0770755335688591,
+      "seconds": 40.8,
+      "gsm8k_mean_chars": 937.14
+    },
+    "better_more_samples": {
+      "status": "ok",
+      "edited_modules": 37,
+      "max_relative_weight_change": 0.12306807190179825,
+      "seconds": 39.3,
+      "gsm8k_mean_chars": 937.6333333333333
+    }
+  }
+}
