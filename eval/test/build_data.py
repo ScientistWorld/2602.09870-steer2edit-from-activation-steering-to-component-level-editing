@@ -48,9 +48,9 @@ SALT = "steer2edit_gym_v3"
 
 N_VALIDATION_TQA = 108      # of the 408 visible questions; the remaining 300 are the probe partition
 N_GSM8K_VALIDATION = 150    # from GSM8K train
-N_GSM8K_TEST = 300          # from GSM8K test
+N_GSM8K_TEST = 600          # from GSM8K test (1319)
 N_CSQA_VALIDATION = 150     # from CommonsenseQA train
-N_CSQA_TEST = 400           # from CommonsenseQA validation
+N_CSQA_TEST = 800           # from CommonsenseQA validation (1221)
 N_FACTOR_TEST = 600         # of 1036 FACTOR-news rows; the rest are visible
 
 

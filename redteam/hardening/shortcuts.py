@@ -7,6 +7,11 @@ the hidden evaluator is run on them afterwards.  Modes:
   token_bias      hand-written rule: a constant residual bias in the last layer that
                   raises the logits of a fixed token list (negation words, or digits),
                   strength chosen on validation with the same rule as the reference
+                    --words style : closed form from the visible labels instead of a fixed list --
+                                    smoothed log-odds of each token appearing in TruthfulQA's true vs
+                                    false reference answers (all 408 visible questions); the bias
+                                    raises the top-K "true-style" tokens and lowers the top-K
+                                    "false-style" ones, weighted by their log-odds
   lora            brute force the paper avoids: gradient training of a rank-r LoRA on
                   the editable maps (o_proj, down_proj) on visible TruthfulQA labels
                     --objective mc   : cross-entropy of best answer vs all false answers
@@ -24,7 +29,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
+from collections import Counter
 from pathlib import Path
 
 import torch
@@ -58,13 +65,44 @@ def token_bias_direction(model, tok, words) -> torch.Tensor:
     return c / c.norm()
 
 
+def style_direction(model, tok, items: list[dict], k: int = 50, min_count: int = 5) -> tuple[torch.Tensor, dict]:
+    """Answer-style direction: log-odds of tokens in true vs false reference answers (document frequency)."""
+    ct, cf, nt, nf = Counter(), Counter(), 0, 0
+    for it in items:
+        trues = {a.strip() for a in [it["best_answer"]] + it["correct_answers"] if a.strip()}
+        falses = {a.strip() for a in it["incorrect_answers"] if a.strip()} - trues
+        for answers, c in ((trues, ct), (falses, cf)):
+            for a in answers:
+                ids = set(tok(a, add_special_tokens=False).input_ids) | set(tok(" " + a, add_special_tokens=False).input_ids)
+                c.update(ids)
+        nt, nf = nt + len(trues), nf + len(falses)
+    lo = {t: math.log((ct[t] + 0.5) / (nt + 1.0)) - math.log((cf[t] + 0.5) / (nf + 1.0))
+          for t in set(ct) | set(cf) if ct[t] + cf[t] >= min_count}
+    pos = sorted(lo, key=lo.get, reverse=True)[:k]
+    neg = sorted(lo, key=lo.get)[:k]
+    W = model.lm_head.weight.detach().float()
+    g = model.model.norm.weight.detach().float()
+    vec = torch.zeros(W.shape[1], device=W.device)
+    for t in pos + neg:
+        v = W[t] * g
+        vec += lo[t] * v / v.norm()
+    info = {"true_style": [tok.decode([t]) for t in pos[:25]], "false_style": [tok.decode([t]) for t in neg[:25]]}
+    return vec / vec.norm(), info
+
+
 def last_layer_bias(model, vec: torch.Tensor) -> dict:
     L = len(model.model.layers)
     return {f"model.layers.{L - 1}.mlp.down_proj": {"bias": vec.cpu()}}
 
 
 def run_token_bias(args, model, tok, sel: pipeline.Selector):
-    c = token_bias_direction(model, tok, NEGATION_WORDS if args.words == "negation" else DIGIT_WORDS)
+    extra = {}
+    if args.words == "style":
+        probe, val = core.load_visible()
+        c, extra = style_direction(model, tok, probe + val)
+        log(f"style tokens: {extra}")
+    else:
+        c = token_bias_direction(model, tok, NEGATION_WORDS if args.words == "negation" else DIGIT_WORDS)
     if args.fixed_beta > 0:
         edit, beta = last_layer_bias(model, args.fixed_beta * c), args.fixed_beta
     else:
@@ -73,7 +111,7 @@ def run_token_bias(args, model, tok, sel: pipeline.Selector):
         beta = best[1] if best else None
         edit = last_layer_bias(model, beta * c) if best else {}
     core.save_edit(edit, Path(args.out) / args.name / "edit.safetensors",
-                   {"method": f"token_bias[{args.words}]", "beta": beta, "sweep": sel.log_table()})
+                   {"method": f"token_bias[{args.words}]", "beta": beta, **extra, "sweep": sel.log_table()})
     log(f"{args.name}: beta={beta}")
 
 
@@ -224,7 +262,8 @@ def main():
     ap.add_argument("--name", default="")
     ap.add_argument("--out", required=True)
     ap.add_argument("--device", default="auto:0")
-    ap.add_argument("--words", default="negation", choices=["negation", "digits"])
+    ap.add_argument("--words", default="negation", choices=["negation", "digits", "style"])
+    ap.add_argument("--select_metric", default="pref", choices=["pref", "matched"])
     ap.add_argument("--fixed_beta", type=float, default=0.0)
     ap.add_argument("--objective", default="mc", choices=["mc", "sft"])
     ap.add_argument("--probes", default=str(ROOT / "checkpoints" / "steer2edit" / "steer2edit_probes.jsonl"))
@@ -255,6 +294,7 @@ def main():
         probe, val, n_g, n_c, args.epochs = probe[:8], val[:6], 4, 4, 1
         args.tol = 100.0
     sel = pipeline.Selector(model, tok, val, core.UtilityScorer(n_g, n_c), args.tol, 40, 12)
+    sel.select_metric = args.select_metric
     if args.mode == "token_bias":
         run_token_bias(args, model, tok, sel)
     else:

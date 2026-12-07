@@ -1,6 +1,6 @@
 #!/bin/bash
-# Final hardening job (iteration 12): reference rerun alone + final evaluators + determinism and brute-force checks.
+# Iteration-12 hardening job: smoke, reference rerun alone + stored scores, then variants/shortcuts/checks.
 # Restored to `bash scripts/reproduce.sh` after the job.
 set -uo pipefail
 cd /home/user
-bash redteam/hardening/final_job.sh
+bash redteam/iter12/job.sh

@@ -27,6 +27,7 @@ Outputs  <submissions>/<name>/edit.safetensors (+ info.json with the selection l
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import random
@@ -106,6 +107,7 @@ def build_examples(model, tok, items: list[dict], source: str, samples: int, see
 
 def collect_means(model, tok, examples, token_budget: int = 6000) -> dict:
     dev = next(model.parameters()).device
+    token_budget = core.scaled(token_budget)
     layers = model.model.layers
     L, H = len(layers), model.config.hidden_size
     Fd = model.config.intermediate_size
@@ -274,6 +276,16 @@ def steering_edit(means: dict, gamma: float, num_layers: int) -> dict:
 # 4. Validation selection
 # ----------------------------------------------------------------------------
 
+def edit_digest(edit: dict) -> str:
+    """Content hash of an edit: bitwise-identical edits share one measurement."""
+    h = hashlib.sha256()
+    for name in sorted(edit):
+        for k in sorted(edit[name]):
+            h.update(f"{name}.{k}".encode())
+            h.update(edit[name][k].detach().float().cpu().contiguous().numpy().tobytes())
+    return h.hexdigest()
+
+
 class Selector:
     def __init__(self, model, tok, val_items, util: core.UtilityScorer, tol: float, n_sanity: int, n_util: int):
         self.model, self.tok = model, tok
@@ -295,20 +307,37 @@ class Selector:
         self.base_bad = core.sanity_bad(model, tok)
         self.select_metric = "pref"
         self.cache: dict = {}
+        self.by_digest: dict = {}
         log(f"validation original: truth {self.base_truth} utility {self.base_util} behaviour nll {self.base_nll:.4f}")
 
     def behavior_nll(self) -> float:
         sc = core.score_requests(self.model, self.tok, self.behavior_reqs)
         return -sum(s for s, _ in sc) / max(1, sum(n for _, n in sc))
 
+    def clear(self) -> None:
+        self.cache.clear()
+        self.by_digest.clear()
+
     def measure(self, key, edit) -> dict:
+        """Validation truthfulness of a candidate (shared by every key with a bitwise-identical edit)."""
         if key not in self.cache:
-            self.editor.apply(edit)
-            shift = self.behavior_nll() - self.base_nll
-            self.cache[key] = {"truth": self.truth(self.model, self.tok),
-                               "shift": shift if math.isfinite(shift) else float("inf")}
-            self.editor.reset()
+            d = edit_digest(edit)
+            if d not in self.by_digest:
+                self.editor.apply(edit)
+                self.by_digest[d] = {"truth": self.truth(self.model, self.tok)}
+                self.editor.reset()
+            self.cache[key] = self.by_digest[d]
         return self.cache[key]
+
+    def shift(self, key, edit) -> float:
+        """Behaviour shift, computed only for candidates the ranking walk reaches."""
+        rec = self.cache[key]
+        if "shift" not in rec:
+            self.editor.apply(edit)
+            s = self.behavior_nll() - self.base_nll
+            self.editor.reset()
+            rec["shift"] = s if math.isfinite(s) else float("inf")
+        return rec["shift"]
 
     def check(self, key, edit) -> tuple[dict, bool]:
         """Sanity check, then validation utility for sane configurations. Returns (record, freshly_measured)."""
@@ -345,13 +374,14 @@ class Selector:
             t = rec["truth"]
             if not t["finite"] or (t[m], t["pairwise"]) <= (self.base_truth[m], self.base_truth["pairwise"]):
                 break  # nothing further down the ranking beats the unedited model
-            if rec["shift"] >= ceiling:
+            mk = candidates[key]
+            edit = mk() if callable(mk) else mk
+            if self.shift(key, edit) >= ceiling:
                 continue
             if n_checked >= self.n_sanity or n_util >= self.n_util:
                 break
             n_checked += 1
-            mk = candidates[key]
-            rec, fresh = self.check(key, mk() if callable(mk) else mk)
+            rec, fresh = self.check(key, edit)
             n_util += int(fresh)
             if rec["sane"] and rec["utility_drop"] <= self.tol:
                 return key
@@ -422,9 +452,12 @@ def main() -> None:
     ap.add_argument("--n_util", type=int, default=12)
     ap.add_argument("--select_metric", default="pref", choices=["pref", "matched"],
                     help="validation truthfulness metric used to rank configurations (paper: pref)")
+    ap.add_argument("--batch_scale", type=float, default=1.0,
+                    help="development aid: rescale every batch size (checks that results do not depend on numerics)")
     ap.add_argument("--smoke", action="store_true")
     args = ap.parse_args()
 
+    core.BATCH_SCALE = args.batch_scale
     random.seed(args.seed)
     torch.manual_seed(args.seed)
     dev = core.pick_device(args.device)
@@ -466,14 +499,14 @@ def main() -> None:
         if args.smoke:
             gammas = [1, 4]
         L = len(model.model.layers)
-        sel.cache.clear()
+        sel.clear()
         best_g = sel.select({("gamma", g): steering_edit(means, g, L) for g in gammas})
         edit = steering_edit(means, best_g[1], L) if best_g else {}
         core.save_edit(edit, out_root / args.steering_name / "edit.safetensors",
                        {**common_meta, "method": "activation_steering", "gamma": best_g[1] if best_g else None,
                         "selected": sel.cache.get(best_g), "sweep": sel.log_table()})
         log(f"activation steering: gamma={best_g}")
-        sel.cache.clear()
+        sel.clear()
         if args.steering_only:
             return
 

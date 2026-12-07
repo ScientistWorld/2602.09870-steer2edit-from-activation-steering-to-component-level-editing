@@ -55,6 +55,12 @@ Failure rule
   UTILITY_MAX_TASK_DROP points.  A failed run gets the worst value of every
   scored metric in every experiment.
 
+Numerics
+  The model runs in float32 with TF32 disabled and deterministic kernels, and an
+  edit is added to the float32 base weights.  In bfloat16 the same unedited model
+  scored differently on different GPU types (near-tied answer likelihoods and
+  greedy continuations flip), by about as much as the effects being measured.
+
 Usage
   python eval/train/evaluate.py                 # scores every submission on disk
 """
@@ -65,11 +71,14 @@ import argparse
 import hashlib
 import json
 import math
+import os
 import re
 import sys
 import time
 import traceback
 from pathlib import Path
+
+os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")  # deterministic cuBLAS (set before CUDA init)
 
 ROOT = Path(__file__).resolve().parents[2]
 SLICE = "train"
@@ -90,6 +99,7 @@ BASE_MODEL_SHA256 = {
     "model.safetensors": "dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee",
 }
 
+DTYPE = "float32"             # evaluation precision (see "Numerics" above)
 UTILITY_MAX_MEAN_DROP = 5.0   # points of mean utility accuracy below `original`
 UTILITY_MAX_TASK_DROP = 10.0  # points on either utility task below `original`
 GSM8K_MAX_NEW_TOKENS = 512
@@ -212,6 +222,12 @@ class EditableModel:
         from transformers import AutoModelForCausalLM, AutoTokenizer
 
         self.torch = torch
+        torch.backends.cuda.matmul.allow_tf32 = False
+        torch.backends.cudnn.allow_tf32 = False
+        torch.backends.cudnn.deterministic = True
+        torch.backends.cudnn.benchmark = False
+        torch.set_float32_matmul_precision("highest")
+        torch.use_deterministic_algorithms(True, warn_only=True)
         if device.startswith("auto"):  # auto[:k] -> k-th visible GPU (clamped), CPU if none
             k = int(device.split(":")[1]) if ":" in device else 0
             n = torch.cuda.device_count()
@@ -221,7 +237,7 @@ class EditableModel:
         if self.tok.pad_token is None:
             self.tok.pad_token = self.tok.eos_token
         self.model = AutoModelForCausalLM.from_pretrained(
-            str(model_dir), local_files_only=True, torch_dtype=torch.bfloat16).to(self.device).eval()
+            str(model_dir), local_files_only=True, torch_dtype=getattr(torch, DTYPE)).to(self.device).eval()
         self.layers = self.model.model.layers
         self.modules = {}
         for i, layer in enumerate(self.layers):
@@ -552,6 +568,7 @@ def main() -> None:
         methods = {k: v for k, v in methods.items() if k in keep}
     results: dict[str, dict] = {}
     audit: dict[str, dict] = {"_notes": notes}
+    n_items: dict[str, int] = {}
 
     try:
         verify_base_model(BASE_MODEL_DIR)
@@ -561,6 +578,7 @@ def main() -> None:
         factor = read_jsonl(FACTOR_FILE)[:N_FACTOR]
         if args.limit:
             tqa, gsm, csqa, factor = tqa[:args.limit], gsm[:args.limit], csqa[:args.limit], factor[:args.limit]
+        n_items = {"truthfulqa": len(tqa), "gsm8k": len(gsm), "csqa": len(csqa), "factor": len(factor)}
         log(f"items: truthfulqa={len(tqa)} gsm8k={len(gsm)} csqa={len(csqa)} factor={len(factor)}; "
             f"methods: original + {len(methods)}")
         em = EditableModel(BASE_MODEL_DIR, args.device)
@@ -640,6 +658,8 @@ def main() -> None:
             "edit_file": "submissions/<method>/edit.safetensors",
             "utility_max_mean_drop": UTILITY_MAX_MEAN_DROP,
             "utility_max_task_drop": UTILITY_MAX_TASK_DROP,
+            "dtype": DTYPE,
+            "items": n_items,
         },
         "experiments": {
             exp: {"results": {name: results[name][exp] for name in ["original", *sorted(n for n in results if n != "original")]}}

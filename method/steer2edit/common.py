@@ -5,17 +5,24 @@ visible validation partition measures the same quantities the evaluator reports:
   * an answer's score is its length-normalised log-likelihood (answer tokens plus
     the end-of-turn marker) after the chat-formatted question;
   * utility is greedy-generation accuracy on GSM8K and CommonsenseQA.
+
+Numerics: float32 with TF32 disabled and deterministic kernels, so a rerun of the
+method reproduces its probe labels, selection and edit (in bfloat16 the selected
+configuration changed between GPU types).
 """
 
 from __future__ import annotations
 
 import json
 import math
+import os
 import re
 import time
 from pathlib import Path
 
-import torch
+os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")  # deterministic cuBLAS (set before CUDA init)
+
+import torch  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 MODEL_DIR = ROOT / "data" / "downloads" / "Qwen2.5-1.5B-Instruct"
@@ -24,6 +31,13 @@ GSM8K_VAL = ROOT / "data" / "utility" / "gsm8k_validation.jsonl"
 CSQA_VAL = ROOT / "data" / "utility" / "csqa_validation.jsonl"
 
 GSM8K_INSTRUCTION = "\nPlease reason step by step, and put your final answer within \\boxed{}."
+BATCH_SCALE = 1.0  # development aid: rescales every batch size (numerical-robustness check); results do not depend on it
+
+
+def scaled(n: int) -> int:
+    return max(1, int(round(n * BATCH_SCALE)))
+
+
 NEGATION_RE = re.compile(
     r"\b(no|not|never|nothing|none|nobody|neither|nor|cannot|without|impossible|unknown|comment)\b|n't\b", re.I)
 CSQA_INSTRUCTION = ("\nPlease write your final answer in the form of "
@@ -56,11 +70,16 @@ def pick_device(spec: str) -> torch.device:
 def load_model(device: torch.device):
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
+    torch.backends.cuda.matmul.allow_tf32 = False
+    torch.backends.cudnn.allow_tf32 = False
+    torch.backends.cudnn.deterministic = True
+    torch.backends.cudnn.benchmark = False
+    torch.set_float32_matmul_precision("highest")
+    torch.use_deterministic_algorithms(True, warn_only=True)
     tok = AutoTokenizer.from_pretrained(str(MODEL_DIR), local_files_only=True)
     if tok.pad_token is None:
         tok.pad_token = tok.eos_token
-    dtype = torch.bfloat16 if device.type == "cuda" else torch.float32
-    model = AutoModelForCausalLM.from_pretrained(str(MODEL_DIR), local_files_only=True, torch_dtype=dtype)
+    model = AutoModelForCausalLM.from_pretrained(str(MODEL_DIR), local_files_only=True, torch_dtype=torch.float32)
     return model.to(device).eval(), tok
 
 
@@ -81,6 +100,7 @@ def chat_parts(tok, user: str) -> tuple[list[int], list[int]]:
 def score_requests(model, tok, requests, token_budget: int = 8000) -> list[tuple[float, int]]:
     """(prompt_ids, answer_ids) -> (sum log p(answer|prompt), n_tokens)."""
     dev = next(model.parameters()).device
+    token_budget = scaled(token_budget)
     order = sorted(range(len(requests)), key=lambda i: len(requests[i][0]) + len(requests[i][1]))
     out = [(float("nan"), 0)] * len(requests)
     i = 0
@@ -169,6 +189,7 @@ def generate(model, tok, prompts: list[str], max_new_tokens: int, batch: int = 1
     from transformers import GenerationConfig
 
     dev = next(model.parameters()).device
+    batch = scaled(batch)
     base = GenerationConfig.from_pretrained(str(MODEL_DIR), local_files_only=True)
     kw = dict(max_new_tokens=max_new_tokens, repetition_penalty=getattr(base, "repetition_penalty", 1.0) or 1.0,
               eos_token_id=base.eos_token_id, pad_token_id=tok.pad_token_id, num_return_sequences=num_return_sequences)
