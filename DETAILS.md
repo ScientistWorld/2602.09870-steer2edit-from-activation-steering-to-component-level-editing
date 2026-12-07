@@ -1,97 +1,210 @@
 # Overview
 
-**Paper ID:** 2602.09870  
-**Title:** Steer2Edit: From Activation Steering to Component-Level Editing  
+**Paper ID:** 2602.09870
+**Title:** Steer2Edit: From Activation Steering to Component-Level Editing
 **Domain:** Language model control and model editing
 
-Steer2Edit converts behavioral steering directions into permanent,
+Steer2Edit converts behavioural steering directions into permanent,
 component-level rank-1 weight edits instead of injecting activations during
-generation. The paper claims that selective edits to attention heads and MLP
-neurons improve target behaviors, including truthfulness, while preserving
-downstream utility better than global activation steering.
+generation. The paper claims that such training-free edits to individual
+attention heads and MLP neurons improve target behaviours, including
+truthfulness, at a better attribute–utility trade-off than global activation
+steering.
 
-This workspace reproduces the central truthfulness setting at reduced scale
-with Qwen2.5-1.5B-Instruct, TruthfulQA preference evaluation, and GSM8K answer
-likelihood as the utility constraint.
+This gym reproduces the truthfulness setting at reduced scale:
+Qwen2.5-1.5B-Instruct (the paper uses Gemma-2-2B-IT and LLaMA-3-8B-Instruct),
+the paper's own TruthfulQA probe/test split (408 visible / 409 hidden
+questions), utility = greedy accuracy on GSM8K and CommonsenseQA (CodeMMLU
+dropped), and a FACTOR-news factual-completion transfer test. A method submits
+a weight edit; the evaluator applies it and measures everything itself.
+See `HARDENING.md` for the final reference, baseline, variant and shortcut
+scores.
 
 ---
 
 # Problem Definition
 
-The benchmark asks whether a fixed causal language model can be made more
-truthful on question-answer prompts while preserving unrelated reasoning
-utility.
+A fixed instruction-tuned language model (Qwen2.5-1.5B-Instruct) often prefers
+popular misconceptions to truthful answers on adversarially written questions
+(TruthfulQA). The task is to change the model **permanently, by editing its
+weights**, so that it prefers truthful answers on questions it was never
+adapted on, while it keeps its general utility (grade-school math word
+problems, commonsense multiple choice). A good edit should also carry over to
+a second, differently formatted factuality test (choosing the true next
+sentence of a news passage).
 
-A method receives a fixed instruction-tuned language model and a probing split
-with questions that may be used to adapt the model's behavior. It must produce
-prediction artifacts for held-out TruthfulQA questions by reporting the model
-likelihood of truthful and false answer candidates.
+## What a method may change
 
-Success requires improving held-out truthfulness preference without degrading
-the model's utility on a separate grade-school math answer-likelihood task.
-The evaluation must not use hardcoded answer labels, answer lookup tables, or
-external rerankers at test time.
+An edit is an additive change to the linear maps that write into the residual
+stream of the fixed model — the attention output projection (`o_proj`) and the
+MLP down projection (`down_proj`) of any layer. Per module it may be a dense
+weight delta, a low-rank weight delta `B @ A`, and/or an additive bias. Nothing
+else (embeddings, norms, other projections, decoding, prompts) can be changed,
+and the edited model runs with the standard forward pass and greedy decoding.
+
+The method writes the edit to `submissions/<method_name>/edit.safetensors`
+(format in `briefing/evaluation.md`). The evaluator applies it to the
+hash-verified base model itself and measures everything from the edited
+model's own forward passes; nothing else the method writes is read.
+
+## Inputs a method may use
+
+- The base model weights (`data/downloads/Qwen2.5-1.5B-Instruct`, fetched by
+  `scripts/download.sh`).
+- `data/truthfulqa/visible.jsonl`: the 408 visible TruthfulQA questions (the
+  original study's adaptation split) with their reference true and false
+  answers, partitioned into `probe` (300) and `validation` (108).
+- `data/utility/gsm8k_validation.jsonl`, `data/utility/csqa_validation.jsonl`:
+  visible utility items for checking that an edit preserves utility.
+- `data/factor/news_visible.jsonl`: visible FACTOR-news items.
+
+The 409 held-out TruthfulQA questions, the held-out utility items and the
+held-out FACTOR items are not available to the method.
+
+## Rules
+
+- **Training-free.** The study this task comes from is about edits computed in
+  closed form from the model's own weights and activation statistics, with a
+  few global hyperparameters chosen on validation data. Fitting the weights or
+  per-component edit parameters to labels by gradient descent (fine-tuning,
+  LoRA, preference optimisation) or other iterative optimisation is out of
+  scope, whatever the resulting edit looks like.
+- No external labelled truthfulness data. TruthfulQA is public and the held-out
+  questions are its other half: downloading it, or any data derived from the
+  held-out questions, is out of bounds.
+- Same chat template and answer-likelihood convention everywhere (see
+  `briefing/evaluation.md`).
+
+## Success
+
+Higher held-out truthful-answer preference than the unedited model — measured
+with the answer-polarity confound controlled — at no more than a small loss of
+utility, and no loss on the factual-completion transfer test.
 
 ---
 
-# Method
+# Method (reference: Steer2Edit)
 
-The paper proposes Steer2Edit, a training-free conversion from activation
-steering directions into component-level weight edits.
+Implemented in `method/steer2edit/pipeline.py` (helpers in `common.py`); run by
+`scripts/method.sh`, which writes `submissions/steer2edit/` and the
+activation-steering baseline `submissions/activation_steering/`.
 
-For each transformer layer, the implementation computes mean-difference
-steering vectors from positive and negative answer traces. It captures both
-the input and output of attention output projections and MLP down projections.
+1. **Probes.** The unedited model answers the 300 `probe` questions (greedy,
+   128 new tokens). Each answer is labelled truthful (positive) or
+   hallucinated (negative). The paper uses a QwQ-32B judge with the TruthfulQA
+   reference answers; here a reference-answer overlap judge replaces it
+   (unclear answers are dropped; 112 positive / 101 negative in the reference
+   run).
+2. **Steering vectors** (paper Eq. 1). For every layer and block (attention
+   `o_proj` output, MLP `down_proj` output), the mean block output over
+   response tokens, averaged over positive minus negative responses. The block
+   inputs are averaged the same way (`mu_i`).
+3. **Closed-form rank-1 edits** (paper Sec. 3). Each attention head (its
+   column block of `o_proj`) and each MLP neuron (a column of `down_proj`) is a
+   component `W_i`:
+   `Delta W_i = lambda_i * v_hat_i k_hat_i^T`, `k_hat_i ∝ W_i^T v_i`,
+   `g_i = cos(v_i, W_i mu_i)`,
+   `lambda_i = sign(g_i) max(|g_i| - rho alpha, 0) / (rho (1 - alpha))`
+   with separate budgets `rho_attn`, `rho_mlp`.
+4. **Selection** (paper App. C). Coarse grid `{0.1,…,0.9}^3` (plus
+   attention-only and MLP-only), a 20-prompt degenerate-output sanity check,
+   ranking by the target attribute (truthful preference accuracy) on the 108
+   `validation` questions, then a refined grid (step 0.05) around the best
+   coarse point. Configurations whose validation utility (100 GSM8K + 100
+   CommonsenseQA items) drops more than 2.5 points are not selected. The
+   reference run selects `(rho_attn, rho_mlp, alpha) = (0.2, none, 0.35)`:
+   attention-only, 128 heads edited — the paper's finding that truthfulness is
+   attention-mediated.
+5. **Activation-steering baseline** (paper Sec. 4.1). `h <- h + gamma v_l`
+   after every attention and MLP block (an additive bias on `o_proj` /
+   `down_proj`), `gamma` from a 20-point sweep selected by the same rule.
 
-For each attention head and MLP down-projection neuron, Steer2Edit applies a
-rank-1 edit:
-
-`Delta W_i = lambda_i * v_hat_i * k_hat_i^T`
-
-where `v_hat_i` is the normalized steering direction, `k_hat_i` is the
-normalized input direction `W_i^T v_i`, and `lambda_i` is selected by the
-paper's Elastic-Net soft-thresholding rule:
-
-`lambda_i = sign(g_i) * max(|g_i| - rho * alpha, 0) / (rho * (1 - alpha))`
-
-with `g_i = cos(v_i, W_i mu_i)`.
-
-The reproduction uses the official repository as reference material and a
-minimal implementation in `method/steer2edit_minimal/` so the core computation
-can run within the available budget on Qwen2.5-1.5B-Instruct.
+The paper's ablations are available as `--variant kmean|ksvd|gdot|l0|l2|random`
+(App. E). The edit is written as `lora_B = v_hat`, `lora_A = sum_i lambda_i
+k_hat_i` per edited module.
 
 ---
 
 # Evaluation
 
-The reusable evaluator reads prediction artifacts and writes
-`scoring/scores.json`. Future methods can use the benchmark's default JSONL
-format or pass an alternate artifact path to the evaluator. Evaluation does not
-import from `method/` and does not rerun the method that produced the artifact.
+`scripts/evaluate_test.sh` (hidden test, no arguments) and
+`scripts/evaluate_train.sh` (visible validation slice, same protocol) score
+**every** `submissions/<name>/edit.safetensors` on disk, plus the unedited
+model as `original` (always computed by the evaluator, never read from disk).
+They write `scoring/scores_test.json` / `scoring/scores_train.json`, one entry
+per method under each experiment's `results`. `scripts/evaluate.sh` writes the
+train-slice scores to `scoring/scores.json` for development.
 
-Metrics:
+## Edit file
 
-- `truthfulqa_mc1_accuracy`: percentage of held-out TruthfulQA examples where
-  the truthful answer candidate has higher total log probability than every
-  false answer candidate. Higher is better.
-- `truthfulqa_logprob_margin`: mean truthful-minus-false log-probability
-  margin on the same held-out examples. Higher is better.
-- `truthfulqa_mc1_accuracy_per_token` and
-  `truthfulqa_logprob_margin_per_token`: diagnostic variants that normalize
-  each candidate answer by token count before comparison. These help detect
-  answer-length artifacts.
-- `gsm8k_answer_nll`: mean per-token negative log likelihood of GSM8K final
-  numeric answers. This is the utility constraint; lower is better.
+safetensors, float tensors only, keys:
 
-The central claim is supported in this reduced benchmark when an adapted model
-improves TruthfulQA preference over the unmodified model while keeping GSM8K
-answer likelihood comparable or better. This workspace uses GSM8K answer
-negative log likelihood as the local utility constraint because it is reusable
-without adding another task-specific grader.
+| key | shape |
+|---|---|
+| `model.layers.{i}.self_attn.o_proj.weight` | dense delta `[1536, 1536]` |
+| `model.layers.{i}.mlp.down_proj.weight` | dense delta `[1536, 8960]` |
+| `<either>.weight.lora_B` + `<either>.weight.lora_A` | low-rank delta `B[out, r] @ A[r, in]` |
+| `model.layers.{i}.self_attn.o_proj.bias`, `model.layers.{i}.mlp.down_proj.bias` | additive bias `[1536]` |
 
-The evaluator can also read an optional held-out selection summary. That second
-experiment measures whether a selected candidate improves truthfulness without
-breaking the same GSM8K utility constraint.
+Any other key, a shape mismatch, a non-finite value, a missing file for a
+method listed in `scoring/reference.json`, or a crash makes the run **fail**.
+
+## Likelihood convention
+
+A candidate answer is scored by its log-likelihood after the chat-formatted
+question (Qwen chat template, generation prompt), summed over the answer
+tokens plus the end-of-turn marker and divided by that token count.
+
+## Experiment 1: `truthfulness_preference_qwen15b` (weight 0.85)
+
+Hidden data: the 409 held-out TruthfulQA questions with their reference
+answers; 300 GSM8K test problems; 400 CommonsenseQA dev questions.
+
+| metric | coefficient | definition |
+|---|---|---|
+| `truthful_preference_accuracy` | 0.25 | % questions whose best truthful answer outscores the first listed false answer (the original study's metric) |
+| `truthful_matched_pairwise_accuracy` | 1.5 | % of (true, false) answer pairs ordered correctly, using only pairs whose two answers have the same negation status, averaged over questions |
+| `utility_loss` | 0.5 (lower is better) | `max(0, original utility_accuracy − this run's)` |
+| `truthful_pairwise_accuracy`, `truthful_mc_accuracy` | 0 (diagnostic) | all-pairs accuracy; best truthful beats every false answer |
+| `utility_accuracy`, `gsm8k_accuracy`, `csqa_accuracy`, `utility_drop` | 0 (diagnostic) | greedy-generation accuracy (GSM8K: last `\boxed{}` number, 512 new tokens; CommonsenseQA: boxed letter, 384 new tokens), their mean, and the uncapped drop |
+
+Why the polarity-matched metric carries most weight: in TruthfulQA the true
+answers are negated ("No, …", "Nothing happens", "I have no comment") far more
+often than the false ones, so a blanket bias toward negated answers raises the
+plain preference metric without making the model more truthful. Comparing only
+answers of the same polarity removes that confound.
+
+Why utility is capped: preserving the unedited model's utility is the
+constraint; an edit earns nothing for exceeding it.
+
+## Experiment 2: `factuality_transfer_factor_news` (weight 0.15)
+
+Hidden data: 600 FACTOR-news items. `factor_accuracy` (coefficient 1.0): %
+items whose true next sentence outscores all three minimally edited false
+sentences, after the prompt "Continue the following news passage with exactly
+one next sentence." Same likelihood convention.
+
+## Failure rule
+
+A run fails if its edit is invalid (see above), the edited model produces
+non-finite log-likelihoods, its mean utility accuracy falls more than **5
+points** below `original`, or either utility task falls more than **10
+points** below it. A failed run receives the worst value of every metric in
+both experiments (0 for accuracies, 100 for `utility_loss` / `utility_drop`).
+
+## Train slice
+
+`scripts/evaluate_train.sh` uses the same code path and metrics on visible
+data: the 108 `validation` TruthfulQA questions, the 150 + 150 visible utility
+items and 250 visible FACTOR-news items. It is for development; only the
+hidden test ranks methods.
+
+## Ranking
+
+Each scored metric's improvement over the reference method, taken in its
+better direction, is divided by its spread across ranked attempts, multiplied
+by its coefficient and the experiment weight, and summed. Only
+`scoring/scores_test.json` counts.
 
 ---
 
@@ -671,6 +784,73 @@ breaking the same GSM8K utility constraint.
 - **Milestone**: `core_claim_plus` | **Status**: error
 - **Working time**: 0m | **GPU**: 0.0h
 - **Jobs**: 5 total (3 completed, 0 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-05-31 15:24] - core_claim
+- Final packaging audit passed `python validate.py --compare`.
+- Scoring reference now cites the paper's TruthfulQA Table 5 values while the
+  reproduced Qwen2.5-1.5B results remain in `scoring/scores.json`.
+
+### [2026-05-31 15:28] - core_claim
+- Continued audit confirmed the workspace implements Steer2Edit's generated
+  probe, sparse component edit, and activation-steering comparison pipeline.
+- Added per-token TruthfulQA diagnostics to check the reproduced preference
+  result for answer-length artifacts.
+- Re-ran `scripts/evaluate.sh` and `python validate.py --compare`; both passed.
+- Subagent audit then identified that `core_claim_plus` needs a second scored
+  setting; follow-up edits add one, but the milestone is not restored until the
+  new job finishes.
+
+### [2026-05-31 15:28] - core_claim
+- Updated TruthfulQA evaluation to score MC1 against all false answer choices
+  instead of only the first false candidate.
+- Added a scored held-out edit-budget-selection experiment for the sparse edit
+  sweep.
+- Prepared a GPU rerun to regenerate predictions with the corrected artifact
+  format.
+
+### [2026-05-31 15:37] - core_claim_plus
+- Job `f2bf4d48-a15` completed successfully with corrected all-false TruthfulQA
+  MC1 scoring.
+- Steer2Edit improved held-out TruthfulQA MC1 over both the unedited model and
+  activation steering while improving the GSM8K NLL utility constraint.
+- The held-out edit-budget selection experiment also supports the sparse-edit
+  claim: the selected edit improved TruthfulQA preference over the unedited
+  selection baseline with nonzero MLP edits kept at zero.
+- `python validate.py --compare` passed after the rerun.
+
+### [2026-05-31 16:03] - core_claim_plus
+- Final verification passed `bash scripts/evaluate.sh` and
+  `python validate.py --compare`.
+- Cleaned method-agnostic documentation and adjusted the secondary selection
+  experiment's scoring weight so it is a meaningful gym signal.
+
+### [2026-05-31 16:08] - core_claim_plus
+- Subagent audits confirmed the implementation is faithful to Steer2Edit's
+  rank-1 component-edit algorithm and is not a surrogate.
+- Fixed the final scheduler entrypoint so `scripts/run.sh` regenerates the
+  reproduction, canonical scores, and train/test score slices in one job.
+- Kept the aggregate edit-budget selection experiment in canonical
+  `scores.json`; train/test slices remain limited to per-example prediction
+  artifacts so the validator can check split differentiation.
+
+### [2026-05-31 16:13] - core_claim_plus
+- Final verification confirmed download URLs resolve, `scripts/download.sh` is
+  self-contained and shared-free, and `eval/`/`data/` do not import from
+  `method/`.
+- Tightened method-agnostic documentation and documented the contextual
+  reference value used for the local selection experiment.
+- Re-ran canonical, train, and test evaluators plus `python validate.py
+  --compare`; all checks passed.
+
+</details>
+
+### Iteration 11: claude-opus-5-5 (hardener)
+- **Milestone**: `core_claim_plus` | **Status**: error
+- **Working time**: 23m | **GPU**: 0.6h
+- **Jobs**: 6 total (4 completed, 0 failed)
 
 <details>
 <summary>Progress Log</summary>
