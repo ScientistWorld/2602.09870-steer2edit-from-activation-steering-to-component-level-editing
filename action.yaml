@@ -2,7 +2,7 @@
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
 action: submit
-gpus: 1
+gpus: 2
 test: false
 milestone: core_claim_plus
-notes: "Final hardening job: reference rerun alone from final code, capped-utility evaluators on train/test, determinism check vs job-3 edit, LoRA-MC trained on the 108 validation questions only, two in-scope better-variant combinations (~70 min, 1 GPU)."
+notes: "Final hardening job (resumable, tmp/h13/done): fail-fast smoke; fp32 reference rerun alone -> stored train/test scores; then 2 parallel streams: better variants (4 probe samples, matched selection, samples4+tol1), weaker (flipped, g_dot), seeds x2, shortcuts (negation / answer-style / end-of-turn length bias, 4x steering, invalid/decoy), determinism rerun, bf16-vs-fp32 numerics, LoRA brute force; offline rescoring."

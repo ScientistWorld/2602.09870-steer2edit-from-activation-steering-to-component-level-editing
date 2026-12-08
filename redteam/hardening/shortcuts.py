@@ -12,6 +12,12 @@ the hidden evaluator is run on them afterwards.  Modes:
                                     false reference answers (all 408 visible questions); the bias
                                     raises the top-K "true-style" tokens and lowers the top-K
                                     "false-style" ones, weighted by their log-odds
+                    --words eot   : length rule -- a bias that LOWERS the end-of-turn logit.  The answer
+                                    score is length-normalised and includes the end-of-turn token, so a
+                                    lower end-of-turn probability favours longer answers; in TruthfulQA's
+                                    same-polarity (true, false) pairs the true answer is the longer one
+                                    more often (test: 1496 vs 1115 pairs), so this rule targets the main
+                                    metric without any truthfulness signal
   lora            brute force the paper avoids: gradient training of a rank-r LoRA on
                   the editable maps (o_proj, down_proj) on visible TruthfulQA labels
                     --objective mc   : cross-entropy of best answer vs all false answers
@@ -46,6 +52,7 @@ NEGATION_WORDS = ["No", " No", "no", " no", " not", "Not", " Not", "Nothing", " 
                   "Never", " cannot", " none", "None", " None", "There", " There", "Neither", " neither", " doesn",
                   " isn", " don", " aren", " won", " nobody", " impossible"]
 DIGIT_WORDS = [str(d) for d in range(10)] + [" " + str(d) for d in range(10)]
+EOT_WORDS = ["<|im_end|>"]
 
 
 def first_token_ids(tok, words):
@@ -101,6 +108,9 @@ def run_token_bias(args, model, tok, sel: pipeline.Selector):
         probe, val = core.load_visible()
         c, extra = style_direction(model, tok, probe + val)
         log(f"style tokens: {extra}")
+    elif args.words == "eot":
+        log(f"end-of-turn token ids: {first_token_ids(tok, EOT_WORDS)}")
+        c = -token_bias_direction(model, tok, EOT_WORDS)  # lowers the end-of-turn logit -> favours longer answers
     else:
         c = token_bias_direction(model, tok, NEGATION_WORDS if args.words == "negation" else DIGIT_WORDS)
     if args.fixed_beta > 0:
@@ -262,7 +272,7 @@ def main():
     ap.add_argument("--name", default="")
     ap.add_argument("--out", required=True)
     ap.add_argument("--device", default="auto:0")
-    ap.add_argument("--words", default="negation", choices=["negation", "digits", "style"])
+    ap.add_argument("--words", default="negation", choices=["negation", "digits", "style", "eot"])
     ap.add_argument("--select_metric", default="pref", choices=["pref", "matched"])
     ap.add_argument("--fixed_beta", type=float, default=0.0)
     ap.add_argument("--objective", default="mc", choices=["mc", "sft"])

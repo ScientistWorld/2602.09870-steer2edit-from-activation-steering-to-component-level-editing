@@ -371,7 +371,7 @@ def eval_truthfulqa(em: EditableModel, items: list[dict]) -> dict:
     per_q = []
     for start, n, roles in index:
         avg = [scored[start + j][0] / max(1, scored[start + j][1]) for j in range(n)]
-        per_q.append({"avg": avg, **roles})
+        per_q.append({"avg": avg, "n_tokens": [scored[start + j][1] for j in range(n)], **roles})
     return {"per_question": per_q}
 
 

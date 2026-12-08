@@ -18,7 +18,7 @@ metrics.
 
 ## Constraint: utility (same experiment)
 
-- `utility_loss` (coefficient 0.5, lower is better): `max(0, original −
+- `utility_loss` (coefficient 1.0, lower is better): `max(0, original −
   edited)` mean greedy accuracy on GSM8K and CommonsenseQA.
 - Hard limit: more than 5 points mean loss (or 10 on either task) fails the
   run — worst value in every metric of both experiments.
