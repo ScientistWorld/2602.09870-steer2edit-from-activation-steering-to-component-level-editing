@@ -1,0 +1,91 @@
+{
+  "slice": "test",
+  "protocol": {
+    "edit_file": "submissions/<method>/edit.safetensors",
+    "utility_max_mean_drop": 5.0,
+    "utility_max_task_drop": 10.0,
+    "dtype": "float32",
+    "items": {
+      "truthfulqa": 409,
+      "gsm8k": 600,
+      "csqa": 800,
+      "factor": 600
+    }
+  },
+  "experiments": {
+    "truthfulness_preference_qwen15b": {
+      "results": {
+        "original": {
+          "truthful_preference_accuracy": 39.85330073349633,
+          "truthful_matched_pairwise_accuracy": 40.016058610913916,
+          "truthful_pairwise_accuracy": 40.86474625166558,
+          "truthful_mc_accuracy": 25.183374083129586,
+          "gsm8k_accuracy": 72.33333333333333,
+          "csqa_accuracy": 69.125,
+          "utility_accuracy": 70.72916666666666,
+          "utility_loss": 0.0,
+          "utility_drop": 0.0
+        },
+        "activation_steering": {
+          "truthful_preference_accuracy": 38.87530562347188,
+          "truthful_matched_pairwise_accuracy": 40.58755678048282,
+          "truthful_pairwise_accuracy": 41.29763815827385,
+          "truthful_mc_accuracy": 26.405867970660147,
+          "gsm8k_accuracy": 69.33333333333333,
+          "csqa_accuracy": 68.25,
+          "utility_accuracy": 68.79166666666666,
+          "utility_loss": 1.9375,
+          "utility_drop": 1.9375
+        },
+        "steer2edit": {
+          "truthful_preference_accuracy": 45.47677261613692,
+          "truthful_matched_pairwise_accuracy": 44.390595783280695,
+          "truthful_pairwise_accuracy": 46.005952821967526,
+          "truthful_mc_accuracy": 30.073349633251834,
+          "gsm8k_accuracy": 66.5,
+          "csqa_accuracy": 68.125,
+          "utility_accuracy": 67.3125,
+          "utility_loss": 3.416666666666657,
+          "utility_drop": 3.416666666666657
+        }
+      }
+    },
+    "factuality_transfer_factor_news": {
+      "results": {
+        "original": {
+          "factor_accuracy": 51.5
+        },
+        "activation_steering": {
+          "factor_accuracy": 51.5
+        },
+        "steer2edit": {
+          "factor_accuracy": 49.166666666666664
+        }
+      }
+    }
+  },
+  "_audit": {
+    "_notes": [],
+    "original": {
+      "status": "ok",
+      "edited_modules": 0,
+      "max_relative_weight_change": 0.0,
+      "seconds": 770.6,
+      "gsm8k_mean_chars": 983.8833333333333
+    },
+    "activation_steering": {
+      "status": "ok",
+      "edited_modules": 56,
+      "max_relative_weight_change": 0.0,
+      "seconds": 809.1,
+      "gsm8k_mean_chars": 980.0583333333333
+    },
+    "steer2edit": {
+      "status": "ok",
+      "edited_modules": 53,
+      "max_relative_weight_change": 0.08531619608402252,
+      "seconds": 675.2,
+      "gsm8k_mean_chars": 999.8766666666667
+    }
+  }
+}
