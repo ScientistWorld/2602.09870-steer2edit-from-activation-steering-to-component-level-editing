@@ -5,4 +5,4 @@ action: submit
 gpus: 2
 test: false
 milestone: core_claim_plus
-notes: "Final hardening job, rerun after fixing the reference failure (visible utility check now uses 300+300 held-out-split GSM8K/CSQA items instead of memorized GSM8K-train items): fp32 reference alone -> stored scores; better (4 samples, matched selection, samples4+tol1), weaker (flipped, g_dot), 2 seeds, shortcuts (negation/style/end-of-turn length, 4x steering, invalid), determinism, numerics, LoRA brute force."
+notes: "Final hardening job (resume): reference method + hidden-test scores already done alone on one node (stored); resumes at the train-slice scoring, then variants (4 samples, seed, matched selection), weaker (flipped, g_dot), seed 2, shortcuts (negation/style/end-of-turn length, 4x steering, invalid), determinism, numerics, LoRA. Per-step hang guard."
