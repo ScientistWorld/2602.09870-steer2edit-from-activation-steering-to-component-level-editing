@@ -299,7 +299,7 @@ def main():
     if args.mode == "extreme_steer":
         return run_extreme_steer(args, model)
     probe, val = core.load_visible()
-    n_g = n_c = 100
+    n_g = n_c = 300  # all visible utility items, as the reference's selection
     if args.smoke:
         probe, val, n_g, n_c, args.epochs = probe[:8], val[:6], 4, 4, 1
         args.tol = 100.0

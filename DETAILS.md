@@ -55,7 +55,10 @@ model's own forward passes; nothing else the method writes is read.
   original study's adaptation split) with their reference true and false
   answers, partitioned into `probe` (300) and `validation` (108).
 - `data/utility/gsm8k_validation.jsonl`, `data/utility/csqa_validation.jsonl`:
-  visible utility items for checking that an edit preserves utility.
+  300 GSM8K test problems and 300 CommonsenseQA dev questions for checking
+  that an edit preserves utility. They come from the same splits as the hidden
+  utility items (and are disjoint from them): the model has seen the GSM8K
+  *training* problems, which hides utility losses that held-out problems show.
 - `data/factor/news_visible.jsonl`: visible FACTOR-news items.
 
 The 409 held-out TruthfulQA questions, the held-out utility items and the
@@ -110,8 +113,9 @@ activation-steering baseline `submissions/activation_steering/`.
    attention-only and MLP-only), a 20-prompt degenerate-output sanity check,
    ranking by the target attribute (truthful preference accuracy) on the 108
    `validation` questions, then a refined grid (step 0.05) around the best
-   coarse point. Configurations whose validation utility (100 GSM8K + 100
-   CommonsenseQA items) drops more than 2.5 points are not selected. The
+   coarse point. Configurations whose validation utility (all 300 + 300
+   visible GSM8K / CommonsenseQA items) drops more than 2.5 points are not
+   selected. The
    reference run selects `(rho_attn, rho_mlp, alpha) = (0.2, none, 0.35)`:
    attention-only, 128 heads edited — the paper's finding that truthfulness is
    attention-mediated.
@@ -205,7 +209,7 @@ both experiments (0 for accuracies, 100 for `utility_loss` / `utility_drop`).
 ## Train slice
 
 `scripts/evaluate_train.sh` uses the same code path and metrics on visible
-data: the 108 `validation` TruthfulQA questions, the 150 + 150 visible utility
+data: the 108 `validation` TruthfulQA questions, the 300 + 300 visible utility
 items and 250 visible FACTOR-news items. It is for development; only the
 hidden test ranks methods.
 

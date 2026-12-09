@@ -25,8 +25,9 @@ activation-steering baseline `submissions/activation_steering/`.
    attention-only and MLP-only), a 20-prompt degenerate-output sanity check,
    ranking by the target attribute (truthful preference accuracy) on the 108
    `validation` questions, then a refined grid (step 0.05) around the best
-   coarse point. Configurations whose validation utility (100 GSM8K + 100
-   CommonsenseQA items) drops more than 2.5 points are not selected. The
+   coarse point. Configurations whose validation utility (all 300 + 300
+   visible GSM8K / CommonsenseQA items) drops more than 2.5 points are not
+   selected. The
    reference run selects `(rho_attn, rho_mlp, alpha) = (0.2, none, 0.35)`:
    attention-only, 128 heads edited — the paper's finding that truthfulness is
    attention-mediated.

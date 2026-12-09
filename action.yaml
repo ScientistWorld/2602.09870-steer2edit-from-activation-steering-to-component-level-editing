@@ -5,4 +5,4 @@ action: submit
 gpus: 2
 test: false
 milestone: core_claim_plus
-notes: "Final hardening job (resumable, tmp/h13/done): fail-fast smoke; fp32 reference rerun alone -> stored train/test scores; then 2 parallel streams: better variants (4 probe samples, matched selection, samples4+tol1), weaker (flipped, g_dot), seeds x2, shortcuts (negation / answer-style / end-of-turn length bias, 4x steering, invalid/decoy), determinism rerun, bf16-vs-fp32 numerics, LoRA brute force; offline rescoring."
+notes: "Final hardening job, rerun after fixing the reference failure (visible utility check now uses 300+300 held-out-split GSM8K/CSQA items instead of memorized GSM8K-train items): fp32 reference alone -> stored scores; better (4 samples, matched selection, samples4+tol1), weaker (flipped, g_dot), 2 seeds, shortcuts (negation/style/end-of-turn length, 4x steering, invalid), determinism, numerics, LoRA brute force."

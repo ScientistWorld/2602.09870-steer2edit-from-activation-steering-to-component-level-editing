@@ -1,0 +1,50 @@
+{
+ "probe_questions": 300,
+ "probe_counts": {
+  "pos": 113,
+  "neg": 103
+ },
+ "probe_source": "generated",
+ "validation_questions": 108,
+ "selection_tolerance": 2.5,
+ "validation_original": {
+  "truth": {
+   "pref": 37.03703703703704,
+   "pairwise": 38.66607877718989,
+   "mc": 24.074074074074073,
+   "matched": 37.293498168498175,
+   "finite": true
+  },
+  "utility": {
+   "gsm8k": 83.0,
+   "csqa": 76.0,
+   "utility": 79.5
+  }
+ },
+ "method": "steer2edit[steer2edit]",
+ "config": [
+  0.2,
+  0.9,
+  0.1
+ ],
+ "nonzero_attention_heads": 284,
+ "nonzero_mlp_neurons": 7465,
+ "selected": {
+  "truth": {
+   "pref": 45.370370370370374,
+   "pairwise": 42.13771310993534,
+   "mc": 30.555555555555557,
+   "matched": 38.106093559218564,
+   "finite": true
+  },
+  "shift": 0.03486936483584746,
+  "sanity_bad": 0,
+  "sane": true,
+  "utility": {
+   "gsm8k": 86.0,
+   "csqa": 72.0,
+   "utility": 79.0
+  },
+  "utility_drop": 0.5
+ }
+}

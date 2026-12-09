@@ -9,8 +9,9 @@ Sources (all public, fetched over HTTP):
   * The official Steer2Edit repo's TruthfulQA train/test split (the paper's split):
     a question belongs to the hidden test iff it appears in the upstream
     truthfulness/data/truthfulqa/test arrow file.
-  * GSM8K train/test (openai/grade-school-math on GitHub).
-  * CommonsenseQA train/dev (official release files on S3).
+  * GSM8K test (openai/grade-school-math on GitHub): hidden and visible items are disjoint
+    salted-rank slices of the same split.
+  * CommonsenseQA dev (official release file on S3): likewise.
   * FACTOR news (AI21Labs/factor on GitHub).
 
 Outputs
@@ -47,10 +48,14 @@ CSQA_URL = "https://s3.amazonaws.com/commensenseqa/{split}_rand_split.jsonl"
 SALT = "steer2edit_gym_v3"
 
 N_VALIDATION_TQA = 108      # of the 408 visible questions; the remaining 300 are the probe partition
-N_GSM8K_VALIDATION = 150    # from GSM8K train
-N_GSM8K_TEST = 600          # from GSM8K test (1319)
-N_CSQA_VALIDATION = 150     # from CommonsenseQA train
-N_CSQA_TEST = 800           # from CommonsenseQA validation (1221)
+N_GSM8K_TEST = 600          # from GSM8K test (1319): salted-rank positions [0, 600)
+N_GSM8K_VALIDATION = 300    # from GSM8K test, disjoint from the hidden items: positions [600, 900)
+N_CSQA_TEST = 800           # from CommonsenseQA dev (1221): positions [0, 800)
+N_CSQA_VALIDATION = 300     # from CommonsenseQA dev, disjoint from the hidden items: positions [800, 1100)
+# The visible utility items come from the same splits as the hidden ones (not from the train splits):
+# the base model scores ~83% on GSM8K-train items vs ~72% on GSM8K-test items (training-set exposure),
+# and an edit that lost 8.5 GSM8K-test points gained 3 on GSM8K-train items, so a train-split
+# validation check could not see the utility loss the hidden test measures.
 N_FACTOR_TEST = 600         # of 1036 FACTOR-news rows; the rest are visible
 
 
@@ -131,16 +136,16 @@ def gsm8k_items(split: str) -> list[dict]:
     return out
 
 
-def pick(items: list[dict], n: int, key) -> list[dict]:
-    chosen = sorted(items, key=lambda x: rank(key(x)))[:n]
+def pick(items: list[dict], n: int, key, start: int = 0) -> list[dict]:
+    chosen = sorted(items, key=lambda x: rank(key(x)))[start: start + n]
     return sorted(chosen, key=key)
 
 
 def build_utility() -> None:
-    write_jsonl(ROOT / "data/utility/gsm8k_validation.jsonl",
-                pick(gsm8k_items("train"), N_GSM8K_VALIDATION, lambda x: f"gsm8k:train:{x['gsm8k_index']:05d}"))
-    write_jsonl(ROOT / "eval/test/data/gsm8k_test.jsonl",
-                pick(gsm8k_items("test"), N_GSM8K_TEST, lambda x: f"gsm8k:test:{x['gsm8k_index']:05d}"))
+    gsm_test = gsm8k_items("test")
+    gkey = lambda x: f"gsm8k:test:{x['gsm8k_index']:05d}"  # noqa: E731
+    write_jsonl(ROOT / "data/utility/gsm8k_validation.jsonl", pick(gsm_test, N_GSM8K_VALIDATION, gkey, start=N_GSM8K_TEST))
+    write_jsonl(ROOT / "eval/test/data/gsm8k_test.jsonl", pick(gsm_test, N_GSM8K_TEST, gkey))
 
     def csqa(split: str) -> list[dict]:
         # Official CommonsenseQA release files (train_rand_split / dev_rand_split).
@@ -155,10 +160,10 @@ def build_utility() -> None:
                         "answer": r["answerKey"]})
         return out
 
-    write_jsonl(ROOT / "data/utility/csqa_validation.jsonl",
-                pick(csqa("train"), N_CSQA_VALIDATION, lambda x: f"csqa:{x['id']}"))
-    write_jsonl(ROOT / "eval/test/data/csqa_test.jsonl",
-                pick(csqa("dev"), N_CSQA_TEST, lambda x: f"csqa:{x['id']}"))
+    dev = csqa("dev")
+    ckey = lambda x: f"csqa:{x['id']}"  # noqa: E731
+    write_jsonl(ROOT / "data/utility/csqa_validation.jsonl", pick(dev, N_CSQA_VALIDATION, ckey, start=N_CSQA_TEST))
+    write_jsonl(ROOT / "eval/test/data/csqa_test.jsonl", pick(dev, N_CSQA_TEST, ckey))
 
 
 def build_factor() -> None:

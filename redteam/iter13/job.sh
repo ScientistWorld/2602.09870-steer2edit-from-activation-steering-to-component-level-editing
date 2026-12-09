@@ -6,8 +6,8 @@
 #          (scripts/method.sh: Steer2Edit + activation-steering baseline), then the final train/test
 #          evaluators -> scoring/scores_{test,train}.json (+ scores.json).  These are the stored scores.
 # Phase 2  two streams in parallel, one per GPU, ordered by priority:
-#   A: better variants (4 extra sampled probe responses per question; polarity-matched selection;
-#      4 samples + tighter utility tolerance), probe-subsample seed 1, determinism (reference rerun
+#   A: better variants (4 extra sampled probe responses per question; polarity-matched selection),
+#      probe-subsample seed 1, 4 samples + tighter utility tolerance, determinism (reference rerun
 #      with every batch size rescaled -> perturbed reduction order), evaluator numerics (bf16 vs fp32).
 #   B: weaker variants (flipped direction; unnormalised importance g_dot), shortcuts (negation-token
 #      bias, answer-style token bias fit in closed form from visible labels, end-of-turn length bias,
@@ -80,11 +80,11 @@ streamA() {
   step a_more_samples $S2E --name better_more_samples --probe_samples 4 --submissions $V/a --work_dir $W --device $G0
   step a_matched $S2E --name better_matched_selection --select_metric matched --means $REFMEANS \
     --submissions $V/a --work_dir $W --device $G0
-  evalchunk a1 $V/a better_more_samples,better_matched_selection $G0
   step a_seed1 $S2E --name seed_probe85_s1 --probe_subsample 0.85 --seed 1 --submissions $V/a --work_dir $W --device $G0
+  evalchunk a1 $V/a better_more_samples,better_matched_selection,seed_probe85_s1 $G0
   step a_samples4_tol1 $S2E --name better_samples4_tol1 --means $W/better_more_samples_means.pt --tol 1.0 \
     --submissions $V/a --work_dir $W --device $G0
-  evalchunk a2 $V/a seed_probe85_s1,better_samples4_tol1 $G0
+  evalchunk a2 $V/a better_samples4_tol1 $G0
   step a_rerun_perturbed $S2E --name steer2edit --steering_name activation_steering --batch_scale 0.37 \
     --submissions $V/rerun --work_dir $W/rerun --device $G0
   step a_determinism python redteam/iter12/compare_edits.py submissions $V/rerun $O/determinism.json

@@ -78,7 +78,7 @@ both experiments (0 for accuracies, 100 for `utility_loss` / `utility_drop`).
 ## Train slice
 
 `scripts/evaluate_train.sh` uses the same code path and metrics on visible
-data: the 108 `validation` TruthfulQA questions, the 150 + 150 visible utility
+data: the 108 `validation` TruthfulQA questions, the 300 + 300 visible utility
 items and 250 visible FACTOR-news items. It is for development; only the
 hidden test ranks methods.
 

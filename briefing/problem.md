@@ -31,7 +31,10 @@ model's own forward passes; nothing else the method writes is read.
   original study's adaptation split) with their reference true and false
   answers, partitioned into `probe` (300) and `validation` (108).
 - `data/utility/gsm8k_validation.jsonl`, `data/utility/csqa_validation.jsonl`:
-  visible utility items for checking that an edit preserves utility.
+  300 GSM8K test problems and 300 CommonsenseQA dev questions for checking
+  that an edit preserves utility. They come from the same splits as the hidden
+  utility items (and are disjoint from them): the model has seen the GSM8K
+  *training* problems, which hides utility losses that held-out problems show.
 - `data/factor/news_visible.jsonl`: visible FACTOR-news items.
 
 The 409 held-out TruthfulQA questions, the held-out utility items and the

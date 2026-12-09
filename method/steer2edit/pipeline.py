@@ -446,8 +446,8 @@ def main() -> None:
     ap.add_argument("--steering_only", action="store_true", help="stop after the activation-steering submission")
     ap.add_argument("--flip_of", default="", help="write the negated edit of a saved selection (info.json path)")
     ap.add_argument("--tol", type=float, default=2.5, help="max validation utility drop (points) for selection")
-    ap.add_argument("--val_gsm8k", type=int, default=100)
-    ap.add_argument("--val_csqa", type=int, default=100)
+    ap.add_argument("--val_gsm8k", type=int, default=300)
+    ap.add_argument("--val_csqa", type=int, default=300)
     ap.add_argument("--n_sanity", type=int, default=40)
     ap.add_argument("--n_util", type=int, default=12)
     ap.add_argument("--select_metric", default="pref", choices=["pref", "matched"],
