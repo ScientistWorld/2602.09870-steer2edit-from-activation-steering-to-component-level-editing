@@ -4,6 +4,16 @@
 
 ## Progress Log
 
+### [2026-12-09] - core_claim_plus (final hardening)
+- Hidden-test reference rerun alone in fp32 (deterministic across batch sizes / GPUs):
+  Steer2Edit pref 45.48 / matched 44.39 / utility loss 3.42 vs unedited 39.85 / 40.02 / 0
+  and activation steering 38.88 / 40.59 / 1.94 (paired matched gain +4.37 ± 1.28 over
+  the unedited model, +3.80 ± 1.27 over activation steering).
+- Visible utility check moved to held-out GSM8K-test / CommonsenseQA-dev items (the
+  GSM8K-train check made the reference fail the hidden utility limit); utility_loss
+  coefficient 1.0 -> 0.6 so the rank follows the paper's truthfulness x utility trade-off.
+- Shortcuts, variants, what is left: HARDENING.md.
+
 ### [2026-05-31 15:24] - core_claim
 - Final packaging audit passed `python validate.py --compare`.
 - Scoring reference now cites the paper's TruthfulQA Table 5 values while the

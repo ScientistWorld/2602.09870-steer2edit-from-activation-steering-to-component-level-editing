@@ -26,5 +26,5 @@ on held-out TruthfulQA questions, without costing general utility?
 
 Does the truthfulness edit carry over to a different format of factuality —
 picking the true next sentence of a news passage over three minimally edited
-false ones (FACTOR-news)? It guards against edits that only learn the answer
-style of the question-answering test.
+false ones (FACTOR-news)? It checks whether a gain on the question-answering
+test carries over beyond that test's answer style.

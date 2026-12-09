@@ -177,10 +177,10 @@
         },
         "steer2edit": {
           "type": "proposed",
-          "factor_accuracy": 50.0
+          "factor_accuracy": 49.17
         }
       },
-      "_note": "The paper reports no FACTOR number; steer2edit.factor_accuracy is a placeholder replaced by this gym's measured reference value."
+      "_note": "The paper reports no FACTOR number; steer2edit.factor_accuracy is this gym's measured hidden-test value for the reference run (scoring/scores_test.json; the unedited model scores 51.50, so the reference edit does not improve transfer)."
     }
   }
 }
