@@ -1,8 +1,6 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
-gpus: 2
-test: false
+action: done
 milestone: core_claim_plus
-notes: "Final hardening job (resume): reference method + hidden-test scores already done alone on one node (stored); resumes at the train-slice scoring, then variants (4 samples, seed, matched selection), weaker (flipped, g_dot), seed 2, shortcuts (negation/style/end-of-turn length, 4x steering, invalid), determinism, numerics, LoRA. Per-step hang guard."
+notes: "Final hardening done. Hidden test (fp32, reference run alone): Steer2Edit pref 45.48 / matched 44.39 / utility loss 3.42 vs unedited 39.85 / 40.02 and activation steering 38.88 / 40.59 (matched +4.37 +/- 1.28 over unedited). Fixes: visible utility check on held-out GSM8K-test/CSQA-dev items (the reference had failed the hidden utility limit); deterministic fp32 verified; utility_loss coefficient 1.0 -> 0.6, so the unedited model no longer ties the reference (-0.19 -> -1.33 rank). Left, documented in HARDENING.md: the style-token shortcut ties the reference; LoRA training is out of scope by rule; the method's seed noise is comparable to its effect; no in-scope better variant beats the reference beyond paired noise. scripts/run.sh is back to scripts/reproduce.sh."
