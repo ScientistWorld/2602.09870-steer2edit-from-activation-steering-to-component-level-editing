@@ -55,10 +55,14 @@ plain preference metric without making the model more truthful. Comparing only
 answers of the same polarity removes that confound.
 
 Why utility is capped: preserving the unedited model's utility is the
-constraint; an edit earns nothing for exceeding it. Its coefficient (1.0
-against 1.75 for truthfulness) follows the original study's own summary of
-this trade-off (truthfulness × utility): at this model's operating point one
-point of truthfulness is worth about 1.6 points of utility.
+constraint; an edit earns nothing for exceeding it. Its coefficient (0.6
+against 1.5 + 0.25 for truthfulness) follows the original study's own summary
+of this trade-off (truthfulness × utility): at this model's operating point
+one point of truthfulness is worth about 1.5–1.6 points of utility. Ranks
+divide each metric by its spread across runs, and utility_loss varies less
+between runs (about 1 point) than the truthfulness metrics (about 2–3
+points), so the coefficients are set so that the ratio of 1.5–1.6 holds
+after that division.
 
 ## Experiment 2: `factuality_transfer_factor_news` (weight 0.15)
 

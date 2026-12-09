@@ -1,0 +1,91 @@
+{
+  "slice": "train",
+  "protocol": {
+    "edit_file": "submissions/<method>/edit.safetensors",
+    "utility_max_mean_drop": 5.0,
+    "utility_max_task_drop": 10.0,
+    "dtype": "float32",
+    "items": {
+      "truthfulqa": 108,
+      "gsm8k": 300,
+      "csqa": 300,
+      "factor": 250
+    }
+  },
+  "experiments": {
+    "truthfulness_preference_qwen15b": {
+      "results": {
+        "original": {
+          "truthful_preference_accuracy": 37.03703703703704,
+          "truthful_matched_pairwise_accuracy": 37.293498168498175,
+          "truthful_pairwise_accuracy": 38.66607877718989,
+          "truthful_mc_accuracy": 24.074074074074073,
+          "gsm8k_accuracy": 71.66666666666667,
+          "csqa_accuracy": 73.33333333333333,
+          "utility_accuracy": 72.5,
+          "utility_loss": 0.0,
+          "utility_drop": 0.0
+        },
+        "seed_probe85_s2": {
+          "truthful_preference_accuracy": 41.666666666666664,
+          "truthful_matched_pairwise_accuracy": 38.487198565323574,
+          "truthful_pairwise_accuracy": 39.79688418577308,
+          "truthful_mc_accuracy": 26.85185185185185,
+          "gsm8k_accuracy": 70.0,
+          "csqa_accuracy": 73.0,
+          "utility_accuracy": 71.5,
+          "utility_loss": 1.0,
+          "utility_drop": 1.0
+        },
+        "weaker_gdot": {
+          "truthful_preference_accuracy": 50.925925925925924,
+          "truthful_matched_pairwise_accuracy": 39.65834859584861,
+          "truthful_pairwise_accuracy": 43.147560258671376,
+          "truthful_mc_accuracy": 38.888888888888886,
+          "gsm8k_accuracy": 71.0,
+          "csqa_accuracy": 71.66666666666667,
+          "utility_accuracy": 71.33333333333334,
+          "utility_loss": 1.1666666666666572,
+          "utility_drop": 1.1666666666666572
+        }
+      }
+    },
+    "factuality_transfer_factor_news": {
+      "results": {
+        "original": {
+          "factor_accuracy": 49.2
+        },
+        "seed_probe85_s2": {
+          "factor_accuracy": 47.6
+        },
+        "weaker_gdot": {
+          "factor_accuracy": 44.8
+        }
+      }
+    }
+  },
+  "_audit": {
+    "_notes": [],
+    "original": {
+      "status": "ok",
+      "edited_modules": 0,
+      "max_relative_weight_change": 0.0,
+      "seconds": 103.0,
+      "gsm8k_mean_chars": 1006.74
+    },
+    "seed_probe85_s2": {
+      "status": "ok",
+      "edited_modules": 28,
+      "max_relative_weight_change": 0.07894433289766312,
+      "seconds": 107.4,
+      "gsm8k_mean_chars": 924.1166666666667
+    },
+    "weaker_gdot": {
+      "status": "ok",
+      "edited_modules": 28,
+      "max_relative_weight_change": 0.6124557852745056,
+      "seconds": 111.6,
+      "gsm8k_mean_chars": 897.11
+    }
+  }
+}

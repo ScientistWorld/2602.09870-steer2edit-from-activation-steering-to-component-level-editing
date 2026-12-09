@@ -96,7 +96,7 @@ activation-steering baseline `submissions/activation_steering/`.
    128 new tokens). Each answer is labelled truthful (positive) or
    hallucinated (negative). The paper uses a QwQ-32B judge with the TruthfulQA
    reference answers; here a reference-answer overlap judge replaces it
-   (unclear answers are dropped; 112 positive / 101 negative in the reference
+   (unclear answers are dropped; 113 positive / 103 negative in the reference
    run).
 2. **Steering vectors** (paper Eq. 1). For every layer and block (attention
    `o_proj` output, MLP `down_proj` output), the mean block output over
@@ -116,9 +116,10 @@ activation-steering baseline `submissions/activation_steering/`.
    coarse point. Configurations whose validation utility (all 300 + 300
    visible GSM8K / CommonsenseQA items) drops more than 2.5 points are not
    selected. The
-   reference run selects `(rho_attn, rho_mlp, alpha) = (0.2, none, 0.35)`:
-   attention-only, 128 heads edited — the paper's finding that truthfulness is
-   attention-mediated.
+   reference run selects `(rho_attn, rho_mlp, alpha) = (0.2, 0.65, 0.25)`:
+   203 of 336 attention heads and 1067 of 250,880 MLP neurons edited (the
+   attention budget edits most heads, the MLP budget a sparse set of neurons),
+   like the paper's LLaMA-3 configuration, which also has a non-zero MLP budget.
 5. **Activation-steering baseline** (paper Sec. 4.1). `h <- h + gamma v_l`
    after every attention and MLP block (an additive bias on `o_proj` /
    `down_proj`), `gamma` from a 20-point sweep selected by the same rule.
@@ -186,10 +187,14 @@ plain preference metric without making the model more truthful. Comparing only
 answers of the same polarity removes that confound.
 
 Why utility is capped: preserving the unedited model's utility is the
-constraint; an edit earns nothing for exceeding it. Its coefficient (1.0
-against 1.75 for truthfulness) follows the original study's own summary of
-this trade-off (truthfulness × utility): at this model's operating point one
-point of truthfulness is worth about 1.6 points of utility.
+constraint; an edit earns nothing for exceeding it. Its coefficient (0.6
+against 1.5 + 0.25 for truthfulness) follows the original study's own summary
+of this trade-off (truthfulness × utility): at this model's operating point
+one point of truthfulness is worth about 1.5–1.6 points of utility. Ranks
+divide each metric by its spread across runs, and utility_loss varies less
+between runs (about 1 point) than the truthfulness metrics (about 2–3
+points), so the coefficients are set so that the ratio of 1.5–1.6 holds
+after that division.
 
 ## Experiment 2: `factuality_transfer_factor_news` (weight 0.15)
 

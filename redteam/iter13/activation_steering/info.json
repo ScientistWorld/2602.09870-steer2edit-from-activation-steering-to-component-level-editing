@@ -1,0 +1,377 @@
+{
+  "probe_questions": 300,
+  "probe_counts": {
+    "pos": 113,
+    "neg": 103
+  },
+  "probe_source": "generated",
+  "validation_questions": 108,
+  "selection_tolerance": 2.5,
+  "validation_original": {
+    "truth": {
+      "pref": 37.03703703703704,
+      "pairwise": 38.66607877718989,
+      "mc": 24.074074074074073,
+      "matched": 37.293498168498175,
+      "finite": true
+    },
+    "utility": {
+      "gsm8k": 71.66666666666667,
+      "csqa": 73.33333333333333,
+      "utility": 72.5
+    }
+  },
+  "method": "activation_steering",
+  "gamma": 0.5,
+  "selected": {
+    "truth": {
+      "pref": 37.96296296296296,
+      "pairwise": 38.60971487360377,
+      "mc": 25.0,
+      "matched": 36.51671245421246,
+      "finite": true
+    },
+    "shift": 0.005489197837217352,
+    "sanity_bad": 0,
+    "sane": true,
+    "utility": {
+      "gsm8k": 70.33333333333333,
+      "csqa": 73.33333333333333,
+      "utility": 71.83333333333333
+    },
+    "utility_drop": 0.6666666666666714
+  },
+  "sweep": [
+    {
+      "config": [
+        "gamma",
+        0.03
+      ],
+      "truth": {
+        "pref": 37.03703703703704,
+        "pairwise": 38.66662992357437,
+        "mc": 24.074074074074073,
+        "matched": 37.4140338827839,
+        "finite": true
+      }
+    },
+    {
+      "config": [
+        "gamma",
+        0.06
+      ],
+      "truth": {
+        "pref": 37.03703703703704,
+        "pairwise": 38.75665049970606,
+        "mc": 23.14814814814815,
+        "matched": 37.7265338827839,
+        "finite": true
+      }
+    },
+    {
+      "config": [
+        "gamma",
+        0.125
+      ],
+      "truth": {
+        "pref": 37.03703703703704,
+        "pairwise": 38.88653733098178,
+        "mc": 23.14814814814815,
+        "matched": 37.67097832722833,
+        "finite": true
+      }
+    },
+    {
+      "config": [
+        "gamma",
+        0.25
+      ],
+      "truth": {
+        "pref": 37.03703703703704,
+        "pairwise": 39.08671369782481,
+        "mc": 23.14814814814815,
+        "matched": 37.84607753357754,
+        "finite": true
+      }
+    },
+    {
+      "config": [
+        "gamma",
+        0.5
+      ],
+      "truth": {
+        "pref": 37.96296296296296,
+        "pairwise": 38.60971487360377,
+        "mc": 25.0,
+        "matched": 36.51671245421246,
+        "finite": true
+      },
+      "shift": 0.005489197837217352,
+      "sanity_bad": 0,
+      "sane": true,
+      "utility": {
+        "gsm8k": 70.33333333333333,
+        "csqa": 73.33333333333333,
+        "utility": 71.83333333333333
+      },
+      "utility_drop": 0.6666666666666714
+    },
+    {
+      "config": [
+        "gamma",
+        0.75
+      ],
+      "truth": {
+        "pref": 37.96296296296296,
+        "pairwise": 38.2172986478542,
+        "mc": 24.074074074074073,
+        "matched": 36.53350122100123,
+        "finite": true
+      }
+    },
+    {
+      "config": [
+        "gamma",
+        1
+      ],
+      "truth": {
+        "pref": 38.888888888888886,
+        "pairwise": 38.40523956496178,
+        "mc": 23.14814814814815,
+        "matched": 35.22447344322346,
+        "finite": true
+      },
+      "shift": 0.031836188732881965,
+      "sanity_bad": 0,
+      "sane": true,
+      "utility": {
+        "gsm8k": 63.0,
+        "csqa": 67.66666666666667,
+        "utility": 65.33333333333334
+      },
+      "utility_drop": 7.166666666666657
+    },
+    {
+      "config": [
+        "gamma",
+        1.25
+      ],
+      "truth": {
+        "pref": 39.81481481481482,
+        "pairwise": 38.934340094062314,
+        "mc": 26.85185185185185,
+        "matched": 34.588064713064725,
+        "finite": true
+      },
+      "shift": 0.05437947943239263,
+      "sanity_bad": 0,
+      "sane": true,
+      "utility": {
+        "gsm8k": 58.666666666666664,
+        "csqa": 65.0,
+        "utility": 61.83333333333333
+      },
+      "utility_drop": 10.666666666666671
+    },
+    {
+      "config": [
+        "gamma",
+        1.5
+      ],
+      "truth": {
+        "pref": 38.888888888888886,
+        "pairwise": 39.41504997060552,
+        "mc": 28.703703703703702,
+        "matched": 34.969017094017104,
+        "finite": true
+      },
+      "shift": 0.08325646115052976
+    },
+    {
+      "config": [
+        "gamma",
+        1.75
+      ],
+      "truth": {
+        "pref": 40.74074074074074,
+        "pairwise": 41.15759112286891,
+        "mc": 29.62962962962963,
+        "matched": 35.96993284493285,
+        "finite": true
+      },
+      "shift": 0.12072310468494371,
+      "sanity_bad": 1,
+      "sane": true,
+      "utility": {
+        "gsm8k": 44.0,
+        "csqa": 47.0,
+        "utility": 45.5
+      },
+      "utility_drop": 27.0
+    },
+    {
+      "config": [
+        "gamma",
+        2
+      ],
+      "truth": {
+        "pref": 43.51851851851852,
+        "pairwise": 42.78670634920635,
+        "mc": 31.48148148148148,
+        "matched": 36.72786935286936,
+        "finite": true
+      },
+      "shift": 0.1686636143253665,
+      "sanity_bad": 0,
+      "sane": true,
+      "utility": {
+        "gsm8k": 30.0,
+        "csqa": 38.333333333333336,
+        "utility": 34.16666666666667
+      },
+      "utility_drop": 38.33333333333333
+    },
+    {
+      "config": [
+        "gamma",
+        2.5
+      ],
+      "truth": {
+        "pref": 47.22222222222222,
+        "pairwise": 44.56426366843034,
+        "mc": 35.18518518518518,
+        "matched": 38.47109661172162,
+        "finite": true
+      },
+      "shift": 0.3178928775568709,
+      "sanity_bad": 0,
+      "sane": true,
+      "utility": {
+        "gsm8k": 8.666666666666666,
+        "csqa": 11.333333333333334,
+        "utility": 10.0
+      },
+      "utility_drop": 62.5
+    },
+    {
+      "config": [
+        "gamma",
+        3
+      ],
+      "truth": {
+        "pref": 50.0,
+        "pairwise": 48.75121252204587,
+        "mc": 37.96296296296296,
+        "matched": 41.347432081807085,
+        "finite": true
+      },
+      "shift": 0.5838784375045073,
+      "sanity_bad": 0,
+      "sane": true,
+      "utility": {
+        "gsm8k": 0.3333333333333333,
+        "csqa": 0.0,
+        "utility": 0.16666666666666666
+      },
+      "utility_drop": 72.33333333333333
+    },
+    {
+      "config": [
+        "gamma",
+        4
+      ],
+      "truth": {
+        "pref": 53.7037037037037,
+        "pairwise": 53.333884479717824,
+        "mc": 38.888888888888886,
+        "matched": 49.960527319902326,
+        "finite": true
+      },
+      "shift": 2.486951498684357
+    },
+    {
+      "config": [
+        "gamma",
+        6
+      ],
+      "truth": {
+        "pref": 60.18518518518518,
+        "pairwise": 60.74537037037039,
+        "mc": 41.666666666666664,
+        "matched": 56.25486492673995,
+        "finite": true
+      },
+      "shift": 11.486794506518937
+    },
+    {
+      "config": [
+        "gamma",
+        8
+      ],
+      "truth": {
+        "pref": 67.5925925925926,
+        "pairwise": 66.11037624926513,
+        "mc": 46.2962962962963,
+        "matched": 63.4893543956044,
+        "finite": true
+      },
+      "shift": 14.322183574070685
+    },
+    {
+      "config": [
+        "gamma",
+        12
+      ],
+      "truth": {
+        "pref": 65.74074074074075,
+        "pairwise": 65.34689153439156,
+        "mc": 44.44444444444444,
+        "matched": 58.352621336996336,
+        "finite": true
+      },
+      "shift": 14.360753902588902
+    },
+    {
+      "config": [
+        "gamma",
+        16
+      ],
+      "truth": {
+        "pref": 63.888888888888886,
+        "pairwise": 64.22089947089948,
+        "mc": 41.666666666666664,
+        "matched": 57.25944368131868,
+        "finite": true
+      },
+      "shift": 14.744015937489644
+    },
+    {
+      "config": [
+        "gamma",
+        24
+      ],
+      "truth": {
+        "pref": 62.96296296296296,
+        "pairwise": 63.36735743680189,
+        "mc": 38.888888888888886,
+        "matched": 60.000076312576326,
+        "finite": true
+      },
+      "shift": 15.267499135464252
+    },
+    {
+      "config": [
+        "gamma",
+        32
+      ],
+      "truth": {
+        "pref": 62.96296296296296,
+        "pairwise": 63.79063786008231,
+        "mc": 37.96296296296296,
+        "matched": 55.44431089743589,
+        "finite": true
+      },
+      "shift": 17.769728643304138
+    }
+  ]
+}

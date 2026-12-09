@@ -1,0 +1,50 @@
+{
+  "steer2edit": {
+    "same_keys": true,
+    "n_modules": [
+      53,
+      53
+    ],
+    "max_abs_diff": 3.904104232788086e-06,
+    "max_rel_diff": 7.150847844914595e-06,
+    "config_reference": [
+      0.2,
+      0.65,
+      0.25
+    ],
+    "config_rerun": [
+      0.2,
+      0.65,
+      0.25
+    ],
+    "probe_counts_reference": {
+      "pos": 113,
+      "neg": 103
+    },
+    "probe_counts_rerun": {
+      "pos": 113,
+      "neg": 103
+    },
+    "bitwise_identical": false
+  },
+  "activation_steering": {
+    "same_keys": true,
+    "n_modules": [
+      56,
+      56
+    ],
+    "max_abs_diff": 1.52587890625e-05,
+    "max_rel_diff": 8.902063943525307e-06,
+    "gamma_reference": 0.5,
+    "gamma_rerun": 0.5,
+    "probe_counts_reference": {
+      "pos": 113,
+      "neg": 103
+    },
+    "probe_counts_rerun": {
+      "pos": 113,
+      "neg": 103
+    },
+    "bitwise_identical": false
+  }
+}

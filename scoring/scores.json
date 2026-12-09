@@ -3,56 +3,63 @@
   "protocol": {
     "edit_file": "submissions/<method>/edit.safetensors",
     "utility_max_mean_drop": 5.0,
-    "utility_max_task_drop": 10.0
+    "utility_max_task_drop": 10.0,
+    "dtype": "float32",
+    "items": {
+      "truthfulqa": 108,
+      "gsm8k": 300,
+      "csqa": 300,
+      "factor": 250
+    }
   },
   "experiments": {
     "truthfulness_preference_qwen15b": {
       "results": {
         "original": {
-          "truthful_preference_accuracy": 36.111111111111114,
-          "truthful_matched_pairwise_accuracy": 37.64526098901099,
-          "truthful_pairwise_accuracy": 38.77527924750147,
-          "truthful_mc_accuracy": 23.14814814814815,
-          "gsm8k_accuracy": 84.0,
+          "truthful_preference_accuracy": 37.03703703703704,
+          "truthful_matched_pairwise_accuracy": 37.293498168498175,
+          "truthful_pairwise_accuracy": 38.66607877718989,
+          "truthful_mc_accuracy": 24.074074074074073,
+          "gsm8k_accuracy": 71.66666666666667,
           "csqa_accuracy": 73.33333333333333,
-          "utility_accuracy": 78.66666666666666,
+          "utility_accuracy": 72.5,
           "utility_loss": 0.0,
           "utility_drop": 0.0
         },
         "activation_steering": {
           "truthful_preference_accuracy": 37.96296296296296,
-          "truthful_matched_pairwise_accuracy": 36.55771138583639,
-          "truthful_pairwise_accuracy": 38.42416225749559,
-          "truthful_mc_accuracy": 22.22222222222222,
-          "gsm8k_accuracy": 82.0,
-          "csqa_accuracy": 71.33333333333333,
-          "utility_accuracy": 76.66666666666666,
-          "utility_loss": 2.0,
-          "utility_drop": 2.0
+          "truthful_matched_pairwise_accuracy": 36.51671245421246,
+          "truthful_pairwise_accuracy": 38.60971487360377,
+          "truthful_mc_accuracy": 25.0,
+          "gsm8k_accuracy": 70.33333333333333,
+          "csqa_accuracy": 73.33333333333333,
+          "utility_accuracy": 71.83333333333333,
+          "utility_loss": 0.6666666666666714,
+          "utility_drop": 0.6666666666666714
         },
         "steer2edit": {
-          "truthful_preference_accuracy": 44.44444444444444,
-          "truthful_matched_pairwise_accuracy": 38.16683836996338,
-          "truthful_pairwise_accuracy": 41.425154320987666,
-          "truthful_mc_accuracy": 30.555555555555557,
-          "gsm8k_accuracy": 85.33333333333333,
-          "csqa_accuracy": 69.33333333333333,
-          "utility_accuracy": 77.33333333333333,
-          "utility_loss": 1.3333333333333286,
-          "utility_drop": 1.3333333333333286
+          "truthful_preference_accuracy": 45.370370370370374,
+          "truthful_matched_pairwise_accuracy": 40.72275641025641,
+          "truthful_pairwise_accuracy": 43.43162110523222,
+          "truthful_mc_accuracy": 31.48148148148148,
+          "gsm8k_accuracy": 67.66666666666667,
+          "csqa_accuracy": 72.66666666666667,
+          "utility_accuracy": 70.16666666666667,
+          "utility_loss": 2.3333333333333286,
+          "utility_drop": 2.3333333333333286
         }
       }
     },
     "factuality_transfer_factor_news": {
       "results": {
         "original": {
-          "factor_accuracy": 47.2
+          "factor_accuracy": 49.2
         },
         "activation_steering": {
-          "factor_accuracy": 48.4
+          "factor_accuracy": 46.0
         },
         "steer2edit": {
-          "factor_accuracy": 45.6
+          "factor_accuracy": 41.6
         }
       }
     }
@@ -63,22 +70,22 @@
       "status": "ok",
       "edited_modules": 0,
       "max_relative_weight_change": 0.0,
-      "seconds": 25.4,
-      "gsm8k_mean_chars": 938.2
+      "seconds": 104.8,
+      "gsm8k_mean_chars": 1006.74
     },
     "activation_steering": {
       "status": "ok",
       "edited_modules": 56,
       "max_relative_weight_change": 0.0,
-      "seconds": 25.0,
-      "gsm8k_mean_chars": 965.64
+      "seconds": 160.3,
+      "gsm8k_mean_chars": 979.55
     },
     "steer2edit": {
       "status": "ok",
-      "edited_modules": 51,
-      "max_relative_weight_change": 0.0766371414065361,
-      "seconds": 24.6,
-      "gsm8k_mean_chars": 953.9533333333334
+      "edited_modules": 53,
+      "max_relative_weight_change": 0.08531619608402252,
+      "seconds": 181.7,
+      "gsm8k_mean_chars": 977.3433333333334
     }
   }
 }
